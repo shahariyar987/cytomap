@@ -7,6 +7,7 @@ from cytomap import load_gold
 from cytomap.io import read_obs_var, list_modalities
 
 pd.set_option("display.width", 200)
+C.RES.mkdir(parents=True, exist_ok=True)
 
 # 1. Screen
 obs, var = read_obs_var(str(C.DE_MAIN))
@@ -29,10 +30,22 @@ print("Gold genes NOT in screen:", missing)
 
 # 3. Split files
 for p in (C.DE_DONORS, C.DE_GUIDES):
-    if p.exists():
+    if not p.exists():
+        print(p.name, ": not present")
+        continue
+    try:
         print(p.name, "modalities:", list_modalities(str(p)))
+    except OSError as e:
+        # A download still in flight leaves a valid-looking but truncated HDF5 file.
+        print(f"{p.name}: cannot be read yet ({type(e).__name__}); "
+              f"{p.stat().st_size / 1e9:.2f} GB on disk. Re-run when the download finishes.")
 
 # 4. Cytokine Dictionary DEGs.csv
+if not C.DEG_CSV.exists():
+    print(f"\n[4] SKIPPED: {C.DEG_CSV} not present yet.")
+    print("    The screen audit above is complete and independent of it.")
+    print("    Re-run this script once DEGs.csv has landed, or use --fallback in step 02.")
+    raise SystemExit(0)
 head = pd.read_csv(C.DEG_CSV, nrows=5)
 print("DEGs.csv columns:", list(head.columns))
 print(head.to_string())
