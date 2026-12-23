@@ -32,7 +32,11 @@ DEG_COLS = {
     "lfc": ["log2FoldChange", "log2fc", "logfoldchanges", "logFC", "lfc"],
     "padj": ["padj", "adj_p_value", "pvals_adj", "FDR", "p_adj"],
 }
-CELL_TYPE = "CD4 Memory"              # primary; check exact label in audit (also try "CD4 Naive")
+# Verified against the real DEGs.csv at checkpoint 1 (24 Dec). The published
+# description said "CD4 Memory"; the actual label is underscore-separated and
+# carries the "_T_cell" suffix. Other CD4 options in the file: CD4_Naive_T_cell,
+# CD4_T_cell, Treg.
+CELL_TYPE = "CD4_Memory_T_cell"
 SIG_PADJ, SIG_LFC, SIG_TOPK, SIG_MIN = 0.05, 0.25, 150, 15
 
 # --- Fallback A inputs (the screen's own signatures; see CLAUDE.md day-5 gate) ---

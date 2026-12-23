@@ -51,11 +51,22 @@ for cond in C.CONDITIONS:
         r["condition"] = cond
         regs.append(r)
 
-REC_COLS = ["cytokine", "n_gold_in_screen", "n_gold_listed", "n_knockdowns", "AUPRC",
-            "baseline_AUPRC", "precision@20", "median_pct_rank_gold", "underpowered",
-            "condition", "method", "direction"]
+REC_COLS = ["cytokine", "n_gold_in_screen", "n_gold_usable_any_condition", "n_gold_listed",
+            "n_knockdowns", "AUPRC", "baseline_AUPRC", "precision@20",
+            "median_pct_rank_gold", "underpowered", "condition", "method", "direction"]
 rec = [x for x in rec if len(x)]
 r = pd.concat(rec, ignore_index=True) if rec else pd.DataFrame(columns=REC_COLS)
+
+# `underpowered` is a property of the CYTOKINE, not of one condition. The
+# pre-specified rule (notes/prespecified_rules.md) defines a suppressor as usable if it
+# is present in the screen with a significant on-target knockdown *in at least one
+# condition*, so the count is the maximum across conditions, not the per-condition one.
+# recovery() cannot see across conditions, so its per-row flag is replaced here.
+# n_gold_in_screen stays per condition, which is the more informative number to read.
+if not r.empty and "n_gold_in_screen" in r.columns:
+    usable = r.groupby(["cytokine", "direction"])["n_gold_in_screen"].transform("max")
+    r["n_gold_usable_any_condition"] = usable
+    r["underpowered"] = usable < C.MIN_GOLD
 r.to_csv(T / "recovery.csv", index=False)
 if rep:
     pd.concat(rep).to_csv(T / "replication.csv", index=False)
@@ -87,8 +98,8 @@ live = r[(r.method == "connectivity") & (r.direction == "block")].copy()
 live["lift"] = live.AUPRC / live.baseline_AUPRC
 live["live"] = live.AUPRC > C.LIVE_LIFT * live.baseline_AUPRC
 live.to_csv(T / "gate_live_axes.csv", index=False)
-print(live[["condition", "cytokine", "n_gold_in_screen", "AUPRC", "baseline_AUPRC",
-            "lift", "live", "underpowered"]].to_string(index=False))
+print(live[["condition", "cytokine", "n_gold_in_screen", "n_gold_usable_any_condition",
+            "AUPRC", "baseline_AUPRC", "lift", "live", "underpowered"]].to_string(index=False))
 powered = live[~live.underpowered]
 n_live = powered.loc[powered.live, "cytokine"].nunique()
 print(f"\ngate: {n_live} powered cytokine axes above {C.LIVE_LIFT:g}x baseline "

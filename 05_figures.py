@@ -47,10 +47,19 @@ def fig2_benchmark() -> None:
     if b.empty or not conds or not methods:
         print("  skipping Fig 2: no suppressor-direction rows to plot")
         return
+    # Axes with fewer than MIN_GOLD usable suppressors are reported but excluded from
+    # headline claims (notes/prespecified_rules.md). They MUST be visually marked: their
+    # bars are the tallest in the figure precisely because a tiny gold set makes the
+    # random baseline tiny, so an unmarked bar invites exactly the wrong reading.
+    under = (b.groupby("cytokine")["underpowered"].any().to_dict()
+             if "underpowered" in b.columns else {})
+    n_gold = (b.groupby("cytokine")["n_gold_usable_any_condition"].max().to_dict()
+              if "n_gold_usable_any_condition" in b.columns
+              else b.groupby("cytokine")["n_gold_in_screen"].max().to_dict())
     order = (b[b.method == methods[0]].groupby("cytokine")["lift"]
              .median().sort_values(ascending=False).index.tolist())
 
-    fig, axes = plt.subplots(1, len(conds), figsize=(2.6 * len(conds), 2.9),
+    fig, axes = plt.subplots(1, len(conds), figsize=(3.05 * len(conds), 3.1),
                              sharey=True, constrained_layout=True)
     axes = np.atleast_1d(axes)
     width = 0.8 / len(methods)
@@ -62,7 +71,13 @@ def fig2_benchmark() -> None:
             ax.bar(x + i * width - 0.4 + width / 2, vals, width * 0.88,
                    color=viz.SERIES[m], label=m, linewidth=0)
         ax.axhline(LIVE_LIFT, color=viz.TEXT_SECONDARY, lw=0.7, ls=(0, (3, 2)))
-        ax.set_xticks(x, order, rotation=90)
+        labels = [f"{c}*" if under.get(c) else c for c in order]
+        ax.set_xticks(x, labels, rotation=90)
+        ax.tick_params(axis="x", labelsize=6)
+        for lab, c in zip(ax.get_xticklabels(), order):
+            if under.get(c):
+                lab.set_color(viz.TEXT_SECONDARY)
+                lab.set_style("italic")
         ax.set_yscale("log")  # lift spans ~1x to several hundred x
         ax.yaxis.set_major_formatter(mticker.FuncFormatter(lambda v, _: f"{v:g}x"))
         ax.yaxis.set_minor_formatter(mticker.NullFormatter())
@@ -74,6 +89,15 @@ def fig2_benchmark() -> None:
                       xy=(1.02, LIVE_LIFT), xycoords=("axes fraction", "data"),
                       va="center", fontsize=6, color=viz.TEXT_SECONDARY,
                       annotation_clip=False)
+    if any(under.values()):
+        marked = ", ".join(f"{c} (n={n_gold.get(c, 0):.0f})"
+                           for c in order if under.get(c))
+        # supxlabel, not annotate: constrained_layout reserves space for it properly,
+        # whereas an unclipped annotation below the axes distorts the whole grid.
+        fig.supxlabel(
+            f"* fewer than {C.MIN_GOLD} usable suppressors, so the random baseline is "
+            f"tiny and the lift is not comparable across axes: {marked}",
+            fontsize=5.5, color=viz.TEXT_SECONDARY, x=0.01, ha="left")
     h, l = axes[0].get_legend_handles_labels()
     fig.legend(h, l, loc="outside upper left", ncol=len(methods))
     fig.suptitle("Recovery of known suppressors, by mining method",

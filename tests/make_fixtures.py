@@ -17,7 +17,15 @@ from cytomap.core import cyt_key  # noqa: E402
 
 CONDS = ["Rest", "Stim8hr", "Stim48hr"]
 CYTS = ["IL-2", "IFN-gamma", "TNF-alpha", "TGF-beta1", "IL-21", "IL-10"]
-CELL_TYPES = ["CD4 Memory", "CD4 Naive", "Monocyte"]
+# The primary cell type is taken from config so that correcting CELL_TYPE against the
+# real data (checkpoint 1) cannot silently break the fixtures. The other two are
+# decoys that must NOT be picked up by the signature builder.
+try:
+    import config as _C
+    PRIMARY_CELL_TYPE = _C.CELL_TYPE
+except Exception:                                   # fixtures must build standalone
+    PRIMARY_CELL_TYPE = "CD4_Memory_T_cell"
+CELL_TYPES = [PRIMARY_CELL_TYPE, "CD4_Naive_T_cell", "Monocyte"]
 NG, NBG = 900, 220           # genes, background knockdowns
 
 
@@ -94,7 +102,7 @@ def build(outdir: Path, gold_csv: Path, seed=0):
     rows = []
     for c, k in zip(CYTS, keys):
         for ct in CELL_TYPES:
-            s = 1.0 if ct == "CD4 Memory" else (0.8 if ct == "CD4 Naive" else 0.2)
+            s = 1.0 if ct == PRIMARY_CELL_TYPE else (0.8 if ct.startswith("CD4") else 0.2)
             v = lfc[k] * s
             p = np.where(np.abs(v) > 0.3, rng.uniform(1e-8, 0.01, NG), rng.uniform(0.2, 1, NG))
             rows.append(pd.DataFrame({"cytokine": c, "cell_type": ct, "gene": genes,

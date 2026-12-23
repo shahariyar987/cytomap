@@ -39,6 +39,11 @@ else:
     sigs = build_signatures(deg, cols, C.CELL_TYPE, universe, C.SIG_PADJ, C.SIG_LFC,
                             C.SIG_TOPK, C.SIG_MIN)
 
+if not sigs:
+    raise SystemExit(
+        f"No signatures built. Nothing passed the thresholds for cell type "
+        f"{C.CELL_TYPE!r}.\nCheck that this label exists in the source table -- "
+        f"01_audit.py prints every cell type it contains.")
 sizes = pd.DataFrame([{"cytokine": k, "n_up": len(v["up"]), "n_down": len(v["down"])}
                       for k, v in sigs.items()]).sort_values("n_up", ascending=False)
 print(sizes.to_string(index=False))
