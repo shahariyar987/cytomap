@@ -51,7 +51,12 @@ for cond in C.CONDITIONS:
         r["condition"] = cond
         regs.append(r)
 
-pd.concat(rec).to_csv(T / "recovery.csv", index=False)
+REC_COLS = ["cytokine", "n_gold_in_screen", "n_gold_listed", "n_knockdowns", "AUPRC",
+            "baseline_AUPRC", "precision@20", "median_pct_rank_gold", "underpowered",
+            "condition", "method", "direction"]
+rec = [x for x in rec if len(x)]
+r = pd.concat(rec, ignore_index=True) if rec else pd.DataFrame(columns=REC_COLS)
+r.to_csv(T / "recovery.csv", index=False)
 if rep:
     pd.concat(rep).to_csv(T / "replication.csv", index=False)
 if regs:
@@ -64,7 +69,20 @@ if regs:
 # Go/no-go summary: which cytokine axes are 'live' (gold AUPRC > LIVE_LIFT x baseline,
 # connectivity). The gate is counted over POWERED axes only (>= MIN_GOLD usable
 # suppressors); underpowered axes stay in the table, flagged, out of the count.
-r = pd.concat(rec)
+if r.empty or "AUPRC" not in r.columns:
+    # No scored axis overlaps a gold set. This is the EXPECTED state under Fallback A,
+    # whose axes are Th1/Th2 polarization and aging rather than cytokines, so the
+    # cytokine recovery benchmark simply does not apply. Write the empty table with its
+    # columns so 05_figures.py and any reader see a well-formed file, and say why.
+    pd.DataFrame(columns=REC_COLS + ["lift", "live"]).to_csv(
+        T / "gate_live_axes.csv", index=False)
+    print("\nno gold-standard overlap with the scored axes: recovery benchmark not "
+          "applicable.\nUnder Fallback A this is expected - the axes are the screen's own "
+          "signatures, not cytokines,\nand the context mismatch is itself the finding. "
+          "Under the primary path it means the\ncytokine names in gold_standard.csv do not "
+          "match the signature names; check cyt_key().")
+    raise SystemExit(0)
+
 live = r[(r.method == "connectivity") & (r.direction == "block")].copy()
 live["lift"] = live.AUPRC / live.baseline_AUPRC
 live["live"] = live.AUPRC > C.LIVE_LIFT * live.baseline_AUPRC

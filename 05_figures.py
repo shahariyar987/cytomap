@@ -19,7 +19,7 @@ import config as C
 from cytomap import viz
 
 T, F, S = C.RES / "tables", C.RES / "figures", C.RES / "scores"
-LIVE_LIFT = 3.0  # the day-5 gate, as in 04_evaluate.py
+LIVE_LIFT = C.LIVE_LIFT  # the day-5 gate; single source of truth in config.py
 
 
 def conditions_present(values) -> list:
@@ -37,9 +37,16 @@ def fig2_benchmark() -> None:
         print("  skipping Fig 2: results/tables/recovery.csv not found")
         return
     rec = pd.read_csv(p)
+    if rec.empty or "AUPRC" not in rec.columns:
+        print("  skipping Fig 2: recovery.csv has no scored axes "
+              "(expected under Fallback A, whose axes are not cytokines)")
+        return
     b = rec[rec.direction == "block"].assign(lift=lambda d: d.AUPRC / d.baseline_AUPRC)
     conds = conditions_present(b.condition)
     methods = [m for m in viz.SERIES if m in set(b.method)]
+    if b.empty or not conds or not methods:
+        print("  skipping Fig 2: no suppressor-direction rows to plot")
+        return
     order = (b[b.method == methods[0]].groupby("cytokine")["lift"]
              .median().sort_values(ascending=False).index.tolist())
 
@@ -84,6 +91,12 @@ def fig3_specificity() -> None:
         print("  skipping Fig 3: no specificity tables found")
         return
     mats = [pd.read_csv(p, index_col=0) for p in paths]
+    keep = [(q, m) for q, m in zip(paths, mats) if m.shape[0] and m.shape[1]]
+    if not keep:
+        print("  skipping Fig 3: specificity tables are empty "
+              "(no cytokine axis overlaps a gold set)")
+        return
+    paths, mats = [k[0] for k in keep], [k[1] for k in keep]
 
     fig, axes = plt.subplots(1, len(mats), figsize=(2.9 * len(mats), 3.0),
                              constrained_layout=True)

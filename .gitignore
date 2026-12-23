@@ -8,3 +8,4 @@ __pycache__/
 results/
 figures/
 !results/.gitkeep
+results_rehearsal/

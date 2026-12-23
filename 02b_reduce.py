@@ -22,7 +22,7 @@ import numpy as np
 
 import config as C
 from cytomap.io import (disjoint_donor_pairs, list_modalities, load_condition,
-                        read_obs_var)
+                        read_obs_var, readable_hdf5)
 
 NULL_POOL = 6000      # random extra genes kept to draw permutation nulls from
 OUT = C.RES / "reduced"
@@ -47,23 +47,34 @@ def main(all_genes=False):
     print(f"keeping {len(keep)} genes ({'all' if all_genes else 'signature + null pool'})")
 
     sources = [("full", str(C.DE_MAIN), None)]
-    if C.DE_DONORS.exists():
+    if readable_hdf5(C.DE_DONORS):
         pairs = disjoint_donor_pairs(list_modalities(str(C.DE_DONORS)))
         if pairs:
             sources += [("donorsA", str(C.DE_DONORS), pairs[0][0]),
                         ("donorsB", str(C.DE_DONORS), pairs[0][1])]
         else:
             print("! no donor-disjoint pair of modalities; skipping donor split")
-    if C.DE_GUIDES.exists():
+    elif C.DE_DONORS.exists():
+        print(f"! {C.DE_DONORS.name} present but not readable yet "
+              f"({C.DE_DONORS.stat().st_size / 1e9:.2f} GB on disk); skipping donor split. "
+              f"Re-run 02b and 03 when the download finishes.")
+    if readable_hdf5(C.DE_GUIDES):
         mods = list_modalities(str(C.DE_GUIDES))
         sources += [(m, str(C.DE_GUIDES), m) for m in mods[:2]]
 
-    keep_kd, total = None, 0
+    # Knockdowns that passed QC in the full data, PER CONDITION. The splits are
+    # restricted to these, but the full source must never be: it is where the
+    # per-condition QC filters are applied. Keying by condition matters -- a single
+    # shared set would silently apply Rest's surviving knockdowns to Stim8hr and
+    # Stim48hr and skip their QC entirely, which is not the same analysis.
+    keep_kd: dict[str, set] = {}
+    total = 0
     for tag, path, mod in sources:
         for cond in C.CONDITIONS:
-            Z, kd, genes, _ = load_condition(path, cond, C, modality=mod, keep_genes=keep_kd)
-            if tag == "full" and keep_kd is None:
-                keep_kd = set(kd)          # splits are restricted to these knockdowns
+            kg = None if tag == "full" else keep_kd.get(cond)
+            Z, kd, genes, _ = load_condition(path, cond, C, modality=mod, keep_genes=kg)
+            if tag == "full":
+                keep_kd[cond] = set(kd)
             mu, sd = Z.mean(axis=1), Z.std(axis=1)
             idx = {g: i for i, g in enumerate(genes)}
             cols = np.array([idx[g] for g in keep if g in idx], dtype=int)

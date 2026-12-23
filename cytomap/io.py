@@ -28,6 +28,20 @@ def _group(f: h5py.File, modality: str | None):
     return f if modality is None else f["mod"][modality]
 
 
+def readable_hdf5(path) -> bool:
+    """True if `path` exists and opens as HDF5. A download still in flight leaves a
+    file that exists and looks valid but is truncated, which otherwise raises OSError
+    deep inside a pipeline step."""
+    import os
+    if not os.path.exists(path):
+        return False
+    try:
+        with h5py.File(str(path), "r"):
+            return True
+    except OSError:
+        return False
+
+
 def list_modalities(path: str) -> list[str]:
     with h5py.File(path, "r") as f:
         return list(f["mod"].keys()) if "mod" in f else []
