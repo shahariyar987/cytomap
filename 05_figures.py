@@ -1,0 +1,233 @@
+"""Paper figures from results/tables. Output: results/figures/*.png + .pdf
+
+  Fig 2  AUPRC lift per method x cytokine, one panel per condition   (RQ2)
+  Fig 3  Specificity: cytokine ranking x gold-standard set           (RQ2)
+  Fig 4  Donor-half and guide replication                            (RQ2)
+  Fig 5  Robust non-canonical regulators x cytokine x condition      (RQ3)
+
+Fig 1 (study schematic) is drawn by hand in draw.io.
+"""
+import matplotlib
+matplotlib.use("Agg")
+
+import matplotlib.pyplot as plt
+import matplotlib.ticker as mticker
+import numpy as np
+import pandas as pd
+
+import config as C
+from cytomap import viz
+
+T, F, S = C.RES / "tables", C.RES / "figures", C.RES / "scores"
+LIVE_LIFT = 3.0  # the day-5 gate, as in 04_evaluate.py
+
+
+def conditions_present(values) -> list:
+    """Conditions in biological order (Rest -> 8h -> 48h), not alphabetical."""
+    seen = set(values)
+    return [c for c in C.CONDITIONS if c in seen]
+
+
+# ---------------------------------------------------------------------------
+# Fig 2: recovery of the gold standard, by method
+# ---------------------------------------------------------------------------
+def fig2_benchmark() -> None:
+    p = T / "recovery.csv"
+    if not p.exists():
+        print("  skipping Fig 2: results/tables/recovery.csv not found")
+        return
+    rec = pd.read_csv(p)
+    b = rec[rec.direction == "block"].assign(lift=lambda d: d.AUPRC / d.baseline_AUPRC)
+    conds = conditions_present(b.condition)
+    methods = [m for m in viz.SERIES if m in set(b.method)]
+    order = (b[b.method == methods[0]].groupby("cytokine")["lift"]
+             .median().sort_values(ascending=False).index.tolist())
+
+    fig, axes = plt.subplots(1, len(conds), figsize=(2.6 * len(conds), 2.9),
+                             sharey=True, constrained_layout=True)
+    axes = np.atleast_1d(axes)
+    width = 0.8 / len(methods)
+    for ax, cond in zip(axes, conds):
+        sub = b[b.condition == cond].set_index(["method", "cytokine"])["lift"]
+        x = np.arange(len(order))
+        for i, m in enumerate(methods):
+            vals = [sub.get((m, c), np.nan) for c in order]
+            ax.bar(x + i * width - 0.4 + width / 2, vals, width * 0.88,
+                   color=viz.SERIES[m], label=m, linewidth=0)
+        ax.axhline(LIVE_LIFT, color=viz.TEXT_SECONDARY, lw=0.7, ls=(0, (3, 2)))
+        ax.set_xticks(x, order, rotation=90)
+        ax.set_yscale("log")  # lift spans ~1x to several hundred x
+        ax.yaxis.set_major_formatter(mticker.FuncFormatter(lambda v, _: f"{v:g}x"))
+        ax.yaxis.set_minor_formatter(mticker.NullFormatter())
+        ax.set_title(cond)
+        ax.grid(axis="y", alpha=0.7)
+        ax.set_axisbelow(True)
+    axes[0].set_ylabel("AUPRC lift over random")
+    axes[-1].annotate(f"live-axis gate ({LIVE_LIFT:g}x)",
+                      xy=(1.02, LIVE_LIFT), xycoords=("axes fraction", "data"),
+                      va="center", fontsize=6, color=viz.TEXT_SECONDARY,
+                      annotation_clip=False)
+    h, l = axes[0].get_legend_handles_labels()
+    fig.legend(h, l, loc="outside upper left", ncol=len(methods))
+    fig.suptitle("Recovery of known suppressors, by mining method",
+                 fontsize=9, x=0.98, ha="right")
+    viz.save(fig, F / "fig2_benchmark.png")
+
+
+# ---------------------------------------------------------------------------
+# Fig 3: specificity
+# ---------------------------------------------------------------------------
+def fig3_specificity() -> None:
+    paths = [T / f"specificity_{c}.csv" for c in C.CONDITIONS]
+    paths = [p for p in paths if p.exists()]
+    if not paths:
+        print("  skipping Fig 3: no specificity tables found")
+        return
+    mats = [pd.read_csv(p, index_col=0) for p in paths]
+
+    fig, axes = plt.subplots(1, len(mats), figsize=(2.9 * len(mats), 3.0),
+                             constrained_layout=True)
+    axes = np.atleast_1d(axes)
+    im = None
+    for ax, p, mat in zip(axes, paths, mats):
+        # Values are median percentile ranks: LOW = the gold set sits at the top
+        # of that ranking. Reversed ramp so dark = specific.
+        im = ax.imshow(mat.to_numpy(dtype=float), cmap=viz.SEQUENTIAL.reversed(),
+                       vmin=0, vmax=1)
+        ax.set_xticks(range(mat.shape[1]), mat.columns, rotation=90)
+        ax.set_yticks(range(mat.shape[0]), mat.index)
+        ax.set_title(p.stem.replace("specificity_", ""))
+        ax.set_xlabel("gold-standard suppressor set")
+        viz.bare(ax)
+    axes[0].set_ylabel("cytokine ranking")
+    cb = fig.colorbar(im, ax=axes, shrink=0.7, pad=0.02)
+    cb.set_label("median percentile rank (lower = more specific)")
+    cb.outline.set_visible(False)
+    fig.suptitle("Specificity: a dark diagonal means the method reads the right cytokine",
+                 fontsize=9, y=1.06)
+    viz.save(fig, F / "fig3_specificity.png")
+
+
+# ---------------------------------------------------------------------------
+# Fig 4: replication
+# ---------------------------------------------------------------------------
+def _read_scores(tag: str, cond: str, method: str) -> pd.DataFrame | None:
+    f = S / f"{tag}_{cond}_{method}.csv.gz"
+    if not f.exists():
+        return None
+    return pd.read_csv(f, index_col=0).groupby(level=0).mean()
+
+
+def fig4_replication() -> None:
+    p = T / "replication.csv"
+    if not p.exists():
+        print("  skipping Fig 4: results/tables/replication.csv not found")
+        return
+    rep = pd.read_csv(p)
+    rep = rep[rep.method == "connectivity"]
+    if rep.empty:
+        print("  skipping Fig 4: no connectivity replication rows")
+        return
+
+    fig, axes = plt.subplots(1, 2, figsize=(6.4, 2.9), constrained_layout=True,
+                             gridspec_kw={"width_ratios": [1.05, 1]})
+
+    # Left: the scatter the Spearman is measuring, for the best-replicating axis
+    ax = axes[0]
+    donor = rep[rep.split.str.startswith("donors")]
+    best = (donor if len(donor) else rep).nlargest(1, "spearman")
+    drawn = False
+    if len(best):
+        row = best.iloc[0]
+        a_tag, b_tag = str(row.split).split(" vs ")
+        a, b = _read_scores(a_tag, row.condition, "connectivity"), _read_scores(b_tag, row.condition, "connectivity")
+        if a is not None and b is not None and row.cytokine in a.columns:
+            j = pd.concat([a[row.cytokine].rename("a"), b[row.cytokine].rename("b")],
+                          axis=1).dropna()
+            ax.scatter(j["a"], j["b"], s=5, color=viz.SERIES["connectivity"],
+                       alpha=0.55, linewidths=0.4, edgecolors=viz.SURFACE)
+            lim = float(np.nanmax(np.abs(j.to_numpy()))) * 1.05
+            ax.plot([-lim, lim], [-lim, lim], color=viz.TEXT_SECONDARY, lw=0.7, ls=(0, (3, 2)))
+            ax.set_xlim(-lim, lim); ax.set_ylim(-lim, lim)
+            ax.set_xlabel(f"connectivity score, {a_tag}")
+            ax.set_ylabel(f"connectivity score, {b_tag}")
+            ax.set_title(f"{row.cytokine}, {row.condition} (rho = {row.spearman:.2f})")
+            ax.grid(alpha=0.7); ax.set_axisbelow(True)
+            drawn = True
+    if not drawn:
+        ax.text(0.5, 0.5, "per-knockdown scores not on disk", ha="center", va="center",
+                transform=ax.transAxes, fontsize=7, color=viz.TEXT_SECONDARY)
+        viz.bare(ax); ax.set_xticks([]); ax.set_yticks([])
+
+    # Right: Spearman per cytokine, every split
+    ax = axes[1]
+    order = rep.groupby("cytokine")["spearman"].median().sort_values().index.tolist()
+    palette = list(viz.SERIES.values())
+    for i, (split, g) in enumerate(rep.groupby("split")):
+        med = g.groupby("cytokine")["spearman"].median().reindex(order)
+        ax.scatter(med.to_numpy(), range(len(order)), s=22, color=palette[i % len(palette)],
+                   label=split, linewidths=0.6, edgecolors=viz.SURFACE, zorder=3)
+    ax.set_yticks(range(len(order)), order)
+    ax.set_xlabel("Spearman between independent halves")
+    ax.axvline(0, color=viz.GRID, lw=0.6)
+    ax.grid(axis="x", alpha=0.7); ax.set_axisbelow(True)
+    ax.set_title("Replication by cytokine")
+    if rep.split.nunique() > 1:
+        ax.legend(loc="lower right")
+    viz.save(fig, F / "fig4_replication.png")
+
+
+# ---------------------------------------------------------------------------
+# Fig 5: robust non-canonical regulators
+# ---------------------------------------------------------------------------
+def fig5_regulators(top_n: int = 25) -> None:
+    p = T / "regulators_noncanonical.csv"
+    if not p.exists():
+        print("  skipping Fig 5: results/tables/regulators_noncanonical.csv not found")
+        return
+    regs = pd.read_csv(p)
+    if regs.empty:
+        print("  skipping Fig 5: no non-canonical regulators called")
+        return
+
+    keep = (regs.assign(a=regs.score.abs()).groupby("knockdown")["a"]
+            .max().nlargest(top_n).index.tolist())
+    sub = regs[regs.knockdown.isin(keep)]
+    conds = conditions_present(sub.condition)
+    cytokines = sorted(sub.cytokine.unique())
+    vmax = float(sub.score.abs().max())
+
+    fig, axes = plt.subplots(1, len(conds),
+                             figsize=(2.4 * len(conds) + 0.8, 0.18 * len(keep) + 1.7),
+                             sharey=True, constrained_layout=True)
+    axes = np.atleast_1d(axes)
+    cmap = viz.DIVERGING.copy()
+    cmap.set_bad(viz.SURFACE)  # not called is not the same as a score of zero
+    im = None
+    for ax, cond in zip(axes, conds):
+        mat = (sub[sub.condition == cond]
+               .pivot_table(index="knockdown", columns="cytokine", values="score", aggfunc="mean")
+               .reindex(index=keep, columns=cytokines))
+        im = ax.imshow(mat.to_numpy(dtype=float), cmap=cmap,
+                       norm=viz.signed_norm(vmax), aspect="auto")
+        ax.set_xticks(range(len(cytokines)), cytokines, rotation=90)
+        ax.set_title(cond)
+        viz.bare(ax)
+    axes[0].set_yticks(range(len(keep)), keep)
+    cb = fig.colorbar(im, ax=axes, shrink=0.6, pad=0.02)
+    cb.set_label("connectivity score (negative = suppresses)\nblank = not called in that condition")
+    cb.outline.set_visible(False)
+    fig.suptitle("Robust non-canonical regulators of cytokine responsiveness", fontsize=9)
+    viz.save(fig, F / "fig5_regulators.png")
+
+
+if __name__ == "__main__":
+    viz.use_paper_style()
+    F.mkdir(parents=True, exist_ok=True)
+    print("building figures")
+    fig2_benchmark()
+    fig3_specificity()
+    fig4_replication()
+    fig5_regulators()
+    print(f"\nfigures in {F}")
+    print("Fig 1 (study schematic) is drawn by hand in draw.io.")

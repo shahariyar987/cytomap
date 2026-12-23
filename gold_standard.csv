@@ -1,0 +1,88 @@
+cytokine,direction,gene,role
+IL2,block,IL2RA,receptor
+IL2,block,IL2RB,receptor
+IL2,block,IL2RG,receptor
+IL2,block,JAK1,kinase
+IL2,block,JAK3,kinase
+IL2,block,STAT5A,TF
+IL2,block,STAT5B,TF
+IL15,block,IL2RB,receptor
+IL15,block,IL2RG,receptor
+IL15,block,JAK1,kinase
+IL15,block,JAK3,kinase
+IL15,block,STAT5A,TF
+IL15,block,STAT5B,TF
+IL7,block,IL7R,receptor
+IL7,block,IL2RG,receptor
+IL7,block,JAK1,kinase
+IL7,block,JAK3,kinase
+IL7,block,STAT5A,TF
+IL7,block,STAT5B,TF
+IL21,block,IL21R,receptor
+IL21,block,IL2RG,receptor
+IL21,block,JAK1,kinase
+IL21,block,JAK3,kinase
+IL21,block,STAT3,TF
+IL4,block,IL4R,receptor
+IL4,block,IL2RG,receptor
+IL4,block,JAK1,kinase
+IL4,block,JAK3,kinase
+IL4,block,STAT6,TF
+IL6,block,IL6R,receptor
+IL6,block,IL6ST,receptor
+IL6,block,JAK1,kinase
+IL6,block,STAT3,TF
+IL27,block,IL27RA,receptor
+IL27,block,IL6ST,receptor
+IL27,block,JAK1,kinase
+IL27,block,STAT1,TF
+IL27,block,STAT3,TF
+IL10,block,IL10RA,receptor
+IL10,block,IL10RB,receptor
+IL10,block,JAK1,kinase
+IL10,block,TYK2,kinase
+IL10,block,STAT3,TF
+IL12,block,IL12RB1,receptor
+IL12,block,IL12RB2,receptor
+IL12,block,JAK2,kinase
+IL12,block,TYK2,kinase
+IL12,block,STAT4,TF
+IFNGAMMA,block,IFNGR1,receptor
+IFNGAMMA,block,IFNGR2,receptor
+IFNGAMMA,block,JAK1,kinase
+IFNGAMMA,block,JAK2,kinase
+IFNGAMMA,block,STAT1,TF
+IFNGAMMA,block,IRF1,TF
+IFNBETA,block,IFNAR1,receptor
+IFNBETA,block,IFNAR2,receptor
+IFNBETA,block,JAK1,kinase
+IFNBETA,block,TYK2,kinase
+IFNBETA,block,STAT1,TF
+IFNBETA,block,STAT2,TF
+IFNBETA,block,IRF9,TF
+TNFALPHA,block,TNFRSF1A,receptor
+TNFALPHA,block,TNFRSF1B,receptor
+TNFALPHA,block,TRADD,adaptor
+TNFALPHA,block,TRAF2,adaptor
+TNFALPHA,block,IKBKB,kinase
+TNFALPHA,block,RELA,TF
+TNFALPHA,block,NFKB1,TF
+TGFBETA1,block,TGFBR1,receptor
+TGFBETA1,block,TGFBR2,receptor
+TGFBETA1,block,SMAD2,TF
+TGFBETA1,block,SMAD3,TF
+TGFBETA1,block,SMAD4,TF
+IL2,mimic,CISH,negative regulator
+IL2,mimic,SOCS1,negative regulator
+IL2,mimic,PTPN2,negative regulator
+IL15,mimic,CISH,negative regulator
+IL21,mimic,SOCS3,negative regulator
+IL6,mimic,SOCS3,negative regulator
+IL27,mimic,SOCS3,negative regulator
+IFNGAMMA,mimic,SOCS1,negative regulator
+IFNGAMMA,mimic,PTPN2,negative regulator
+IFNBETA,mimic,USP18,negative regulator
+IFNBETA,mimic,SOCS1,negative regulator
+TNFALPHA,mimic,TNFAIP3,negative regulator
+TNFALPHA,mimic,NFKBIA,negative regulator
+TGFBETA1,mimic,SMAD7,negative regulator

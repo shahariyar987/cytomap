@@ -1,0 +1,10 @@
+# data is downloaded, never committed (tens of GB)
+data/
+.venv/
+__pycache__/
+*.pyc
+
+# results and figures are reproducible from the scripts
+results/
+figures/
+!results/.gitkeep
