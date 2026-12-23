@@ -34,7 +34,7 @@ for cond in C.CONDITIONS:
     for m in C.METHODS:
         full = rd(f"full_{cond}_{m}")
         for direction, gold in [("block", block), ("mimic", mimic)]:
-            r = recovery(full, gold, direction)
+            r = recovery(full, gold, direction, min_gold=C.MIN_GOLD)
             r["condition"], r["method"], r["direction"] = cond, m, direction
             rec.append(r)
         if m == "connectivity":
@@ -61,9 +61,19 @@ if regs:
     novel.to_csv(T / "regulators_noncanonical.csv", index=False)
     print("non-canonical, specific, replicated regulators:", len(novel))
 
-# Go/no-go summary: which cytokine axes are 'live' (gold AUPRC > 3x baseline, connectivity)
+# Go/no-go summary: which cytokine axes are 'live' (gold AUPRC > LIVE_LIFT x baseline,
+# connectivity). The gate is counted over POWERED axes only (>= MIN_GOLD usable
+# suppressors); underpowered axes stay in the table, flagged, out of the count.
 r = pd.concat(rec)
 live = r[(r.method == "connectivity") & (r.direction == "block")].copy()
-live["live"] = live.AUPRC > 3 * live.baseline_AUPRC
+live["lift"] = live.AUPRC / live.baseline_AUPRC
+live["live"] = live.AUPRC > C.LIVE_LIFT * live.baseline_AUPRC
 live.to_csv(T / "gate_live_axes.csv", index=False)
-print(live[["condition", "cytokine", "AUPRC", "baseline_AUPRC", "live"]].to_string(index=False))
+print(live[["condition", "cytokine", "n_gold_in_screen", "AUPRC", "baseline_AUPRC",
+            "lift", "live", "underpowered"]].to_string(index=False))
+powered = live[~live.underpowered]
+n_live = powered.loc[powered.live, "cytokine"].nunique()
+print(f"\ngate: {n_live} powered cytokine axes above {C.LIVE_LIFT:g}x baseline "
+      f"(need >= 3 to carry on; otherwise Fallback A)")
+print(f"      {live.loc[live.underpowered, 'cytokine'].nunique()} axes flagged underpowered "
+      f"(< {C.MIN_GOLD} usable suppressors), excluded from this count")

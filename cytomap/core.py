@@ -180,9 +180,15 @@ def collapse(scores: pd.DataFrame) -> pd.DataFrame:
     return scores.groupby(level=0).mean()
 
 
-def recovery(scores: pd.DataFrame, gold: dict, direction="block", k=20) -> pd.DataFrame:
+def recovery(scores: pd.DataFrame, gold: dict, direction="block", k=20,
+             min_gold: int = 3) -> pd.DataFrame:
     """AUPRC / precision@k / median percentile rank of gold-standard genes per cytokine.
-    direction='block' ranks most negative first; 'mimic' ranks most positive first."""
+    direction='block' ranks most negative first; 'mimic' ranks most positive first.
+
+    `n_gold_in_screen` counts gold genes that survived the pipeline's QC filter, i.e.
+    present in the screen with a significant on-target knockdown. Cytokines with fewer
+    than `min_gold` are FLAGGED `underpowered`, never dropped: they are reported, but
+    excluded from headline claims. The threshold is pre-specified in config.MIN_GOLD."""
     sc = collapse(scores)
     rows = []
     for cyt in sc.columns:
@@ -200,6 +206,8 @@ def recovery(scores: pd.DataFrame, gold: dict, direction="block", k=20) -> pd.Da
             "AUPRC": average_precision_score(y, s.values), "baseline_AUPRC": y.mean(),
             f"precision@{k}": order.index[:k].isin(g).mean(),
             "median_pct_rank_gold": float(pct[order.index.isin(g)].median()),
+            "n_gold_listed": len(set(g)),
+            "underpowered": bool(y.sum() < min_gold),
         })
     return pd.DataFrame(rows)
 

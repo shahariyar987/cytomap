@@ -6,6 +6,8 @@ NOTE: written against the published file description (data_sharing_readme.md). R
 """
 from __future__ import annotations
 
+from pathlib import Path
+
 import h5py
 import numpy as np
 import pandas as pd
@@ -92,6 +94,53 @@ def load_deg_table(path: str, cfg, cell_types: list[str] | None = None, chunksiz
             chunk = chunk[chunk[cols["cell_type"]].isin(cell_types)]
         keep.append(chunk)
     return pd.concat(keep, ignore_index=True), cols
+
+
+# ---------------------------------------------------------------------------
+# Fallback A: signatures from the screen's own supplementary DE tables
+# ---------------------------------------------------------------------------
+SUPPL_COLS = {
+    "gene": ["gene_name", "variable", "gene", "names", "gene_symbol"],
+    "lfc": ["log_fc", "log2FoldChange", "logfoldchanges", "logFC", "lfc"],
+    "padj": ["adj_p_value", "padj", "pvals_adj", "FDR", "p_adj"],
+    "axis": ["contrast", "comparison", "axis"],
+}
+
+
+def build_signatures_from_suppl(paths, universe: set, padj_max=0.05, lfc_min=0.25,
+                                top_k=150, min_genes=15, cell_type="suppl") -> dict:
+    """Fallback A. Signed gene sets from the screen's own Th1/Th2 and aging DE tables,
+    in place of the Cytokine Dictionary.
+
+    Returns exactly what `build_signatures` returns -- {axis: {"up": [...], "down": [...],
+    "lfc": Series}} -- so 02b/03/04/05 need no change: swap the one call in
+    02_build_signatures.py and the rest of the pipeline is unaffected.
+
+    `paths` is one path or several; each table's `contrast` column supplies the axis
+    names, so two tables with two contrasts give three axes. Gene symbols come from
+    `gene_name` where the table has it (the aging table keys rows by Ensembl id) and from
+    `variable` otherwise. Delegates to core.build_signatures rather than reimplementing
+    the thresholds, so the two paths cannot drift apart.
+    """
+    from .core import build_signatures
+
+    if isinstance(paths, (str, Path)):
+        paths = [paths]
+    frames = []
+    for p in paths:
+        d = pd.read_csv(p, low_memory=False)
+        cols = {k: detect_col(d, v) for k, v in SUPPL_COLS.items()}
+        f = d[[cols["gene"], cols["lfc"], cols["padj"], cols["axis"]]].copy()
+        f.columns = ["gene", "lfc", "padj", "axis"]
+        f["axis"] = f["axis"].astype(str) + "|" + Path(p).name.split(".")[0]
+        frames.append(f)
+    deg = pd.concat(frames, ignore_index=True)
+    deg["gene"] = deg["gene"].astype(str)
+    deg["cell_type"] = cell_type
+    cols = {"cytokine": "axis", "cell_type": "cell_type", "gene": "gene",
+            "lfc": "lfc", "padj": "padj"}
+    return build_signatures(deg, cols, cell_type, universe,
+                            padj_max, lfc_min, top_k, min_genes)
 
 
 # ---------------------------------------------------------------------------

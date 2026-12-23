@@ -35,6 +35,20 @@ DEG_COLS = {
 CELL_TYPE = "CD4 Memory"              # primary; check exact label in audit (also try "CD4 Naive")
 SIG_PADJ, SIG_LFC, SIG_TOPK, SIG_MIN = 0.05, 0.25, 150, 15
 
+# --- Fallback A inputs (the screen's own signatures; see CLAUDE.md day-5 gate) ---
+SUPPL = DATA / "suppl"
+# The aging table reports log_fc PER AGE BIN, so its effect sizes are an order of
+# magnitude smaller than the Th1/Th2 contrasts (median |log_fc| of its significant
+# genes is 0.043). At SIG_LFC = 0.25 only 5 genes survive and the axis is dropped
+# entirely. Fallback A therefore uses its own, looser effect-size floor; genes are
+# still capped at SIG_TOPK by |lfc|, so the Th1/Th2 axes are unaffected. Fixed on
+# day 2 from signature sizes alone, before any score existed.
+SUPPL_LFC = 0.10
+SUPPL_TABLES = [
+    SUPPL / "Th2_Th1_polarization_signature_DE_results_full.suppl_table.csv",
+    SUPPL / "CD4T_aging_signature_DE_results_full.suppl_table.csv",
+]
+
 # --- Gold standard ---------------------------------------------------------------
 GOLD = ROOT / "gold_standard.csv"
 
@@ -43,3 +57,15 @@ METHODS = ["connectivity", "correlation", "ridge"]
 N_PERM = 100
 Q_MAX = 0.10
 SEED = 0
+
+# Pre-specified before any score existed (see notes/prespecified_rules.md).
+# A cytokine enters the PRIMARY benchmark only if at least MIN_GOLD of its
+# suppressors are usable: present in the screen with a significant on-target
+# knockdown in at least one condition. Cytokines below this are still scored
+# and still reported, flagged `underpowered`, but are excluded from headline
+# claims. Do not raise or lower this after seeing results.
+MIN_GOLD = 3
+# Live-axis gate: AUPRC above LIVE_LIFT x the random baseline. Fixed at 3x and
+# NOT adjusted for the smaller post-QC knockdown count; the baseline shift is a
+# reporting matter, not a gate matter.
+LIVE_LIFT = 3.0

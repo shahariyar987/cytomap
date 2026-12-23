@@ -75,3 +75,27 @@ table is missing or empty, so the script never half-fails.
 - `in_gold_set` in the regulator tables is direction-aware. A known brake whose knockdown
   strengthens a response is *known*, not novel. Without that check every SOCS/CISH gene
   lands in the novel column.
+
+## Limitations
+
+- **No guide-level replication.** `GWCD4i.DE_stats.by_guide.h5mu` (27.4 GB) is not
+  downloaded; main + donors already comes to 31.3 GB. Replication is therefore
+  donor-disjoint only, which is the stronger of the two tests anyway (shared clones
+  inflate within-donor agreement). Off-target control rests on the DE table's own
+  `distal_offtarget_flag` and `neighboring_gene_KD`, both applied via
+  `config.EXCLUDE_FLAGS`, rather than on comparing two guides against the same gene.
+  State this in the report rather than implying two independent guide estimates.
+- **Four canonical suppressors are absent from the screen** — IL2RG, JAK1, JAK3, TGFBR1.
+  They were designed into the library with correctly placed guides but were recovered in
+  only 1–7 cells per guide against a screen-wide median of 234, so no DE contrast exists
+  for them. `notes/missing_gold_genes.md` has the evidence. They stay in
+  `gold_standard.csv`; `recovery()` reports `n_gold_in_screen` per cytokine.
+- **IL6R is knocked down but never on-target significant.** Baseline expression in these
+  cells is ~0.02, about 40x below JAK2's. The IL-6 axis rests on IL6ST/gp130, which is
+  retained. Same note.
+- **Three axes are underpowered** — IL-21, IL-4, IL-6 have two usable suppressors each.
+  They are reported, flagged `underpowered`, and excluded from headline claims
+  (`config.MIN_GOLD = 3`). See `notes/prespecified_rules.md`.
+- **~6,000–6,400 knockdowns survive QC per condition**, not the ~11,000 the proposal
+  assumed. This roughly doubles every random AUPRC baseline. The 3x live-axis gate is
+  **not** relaxed to compensate; the baseline shift is reported instead.
