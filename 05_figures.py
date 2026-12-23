@@ -17,6 +17,8 @@ import pandas as pd
 
 import config as C
 from cytomap import viz
+from cytomap import load_gold
+from cytomap.core import cyt_key
 
 T, F, S = C.RES / "tables", C.RES / "figures", C.RES / "scores"
 LIVE_LIFT = C.LIVE_LIFT  # the day-5 gate; single source of truth in config.py
@@ -166,13 +168,19 @@ def fig4_replication() -> None:
         print("  skipping Fig 4: no connectivity replication rows")
         return
 
-    fig, axes = plt.subplots(1, 2, figsize=(6.4, 2.9), constrained_layout=True,
+    fig, axes = plt.subplots(1, 2, figsize=(6.4, 3.7), constrained_layout=True,
                              gridspec_kw={"width_ratios": [1.05, 1]})
 
     # Left: the scatter the Spearman is measuring, for the best-replicating axis
     ax = axes[0]
     donor = rep[rep.split.str.startswith("donors")]
-    best = (donor if len(donor) else rep).nlargest(1, "spearman")
+    pool = donor if len(donor) else rep
+    # Showcase a BENCHMARKED axis. The global best is whichever of the 87 dictionary
+    # cytokines happens to replicate best (Noggin, as it turns out) -- a fine number,
+    # but not an axis any claim in this report rests on.
+    gold_axes = {cyt_key(c) for c in load_gold(C.GOLD)[0]}
+    on_gold = pool[pool.cytokine.map(cyt_key).isin(gold_axes)]
+    best = (on_gold if len(on_gold) else pool).nlargest(1, "spearman")
     drawn = False
     if len(best):
         row = best.iloc[0]
@@ -204,7 +212,38 @@ def fig4_replication() -> None:
         med = g.groupby("cytokine")["spearman"].median().reindex(order)
         ax.scatter(med.to_numpy(), range(len(order)), s=22, color=palette[i % len(palette)],
                    label=split, linewidths=0.6, edgecolors=viz.SURFACE, zorder=3)
-    ax.set_yticks(range(len(order)), order)
+    # 87 cytokine names on one axis is an unreadable smear. Name only the benchmarked
+    # axes; the rest stay as points, which is all they are being used for here. Even
+    # then, two gold axes adjacent in rank sit ~2.4 pt apart and overlap at any legible
+    # size, so the labels are spread to a minimum gap and leader lines put each back on
+    # its own row. Marked gold axes also get a filled marker, so identity is not
+    # carried by the label alone.
+    gold_axes = {cyt_key(c) for c in load_gold(C.GOLD)[0]}
+    marked = [(i, c) for i, c in enumerate(order) if cyt_key(c) in gold_axes]
+    ax.set_yticks([])
+    med_all = rep.groupby("cytokine")["spearman"].median().reindex(order)
+    ax.scatter([med_all.iloc[i] for i, _ in marked], [i for i, _ in marked], s=26,
+               facecolor=viz.SERIES["connectivity"], edgecolors=viz.TEXT_PRIMARY,
+               linewidths=0.7, zorder=4)
+    gap = len(order) / 26.0           # minimum rows between two label baselines
+    ys, lo = [], -1e9
+    for i, _ in marked:               # single upward pass: order is already ascending
+        y = max(float(i), lo + gap)
+        ys.append(y); lo = y
+    shift = max(0.0, ys[-1] - (len(order) - 1)) if ys else 0.0
+    ys = [y - shift for y in ys]      # keep the block inside the axis
+    # Both ends in the y-axis transform: x in axes fraction, y in data rows, so the
+    # leader is drawn in one coordinate system and no unit conversion is needed.
+    tr = ax.get_yaxis_transform()
+    for (i, c), y in zip(marked, ys):
+        straight = abs(y - i) < 0.4
+        ax.annotate(c, xy=(0.0, i), xytext=(-0.012 if straight else -0.05, y),
+                    xycoords=tr, textcoords=tr, ha="right", va="center",
+                    fontsize=5.5, color=viz.TEXT_PRIMARY, annotation_clip=False,
+                    arrowprops=None if straight else
+                    dict(arrowstyle="-", lw=0.4, color=viz.TEXT_SECONDARY,
+                         shrinkA=2, shrinkB=1))
+    ax.set_ylim(-1.5, len(order) + 0.5)
     ax.set_xlabel("Spearman between independent halves")
     ax.axvline(0, color=viz.GRID, lw=0.6)
     ax.grid(axis="x", alpha=0.7); ax.set_axisbelow(True)

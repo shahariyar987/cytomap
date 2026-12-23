@@ -73,9 +73,19 @@ if rep:
 if regs:
     allr = pd.concat(regs)
     allr.to_csv(T / "regulators_all.csv", index=False)
-    novel = allr[~allr.in_gold_set & (allr.gold_role == "") & (allr.specificity_z.abs() > 2)]
+    # `gold_role` is per CYTOKINE, so STAT2 -- gold for IFN-beta -- carries an empty
+    # role on the IL-12 axis and would be called "non-canonical" there. A gene that is
+    # canonical anywhere is not a novel regulator; it is the known machinery acting on a
+    # second axis, which is a cross-talk result, not a discovery. Exclude on the union
+    # of every gold set, in both directions, so the column means what its name says.
+    gold_anywhere = {g for d in (block, mimic) for v in d.values() for g in v}
+    allr["gold_anywhere"] = allr.knockdown.isin(gold_anywhere)
+    novel = allr[~allr.in_gold_set & (allr.gold_role == "") & ~allr.gold_anywhere
+                 & (allr.specificity_z.abs() > 2)]
     novel.to_csv(T / "regulators_noncanonical.csv", index=False)
-    print("non-canonical, specific, replicated regulators:", len(novel))
+    print(f"non-canonical, specific, replicated regulators: {len(novel)} calls, "
+          f"{novel.knockdown.nunique()} distinct genes "
+          f"(of {allr.knockdown.nunique()} knockdowns testable in both donor halves)")
 
 # Go/no-go summary: which cytokine axes are 'live' (gold AUPRC > LIVE_LIFT x baseline,
 # connectivity). The gate is counted over POWERED axes only (>= MIN_GOLD usable

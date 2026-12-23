@@ -1,4 +1,4 @@
-# CytoMap — genetic requirements of cytokine responsiveness
+# CytoMap â€” genetic requirements of cytokine responsiveness
 
 Scores ~11,000 CRISPRi knockdowns in primary human CD4+ T cells (Zhu, Dann et al.,
 *Cell* 2026) against CD4 cytokine response signatures from the Human Cytokine Dictionary
@@ -11,10 +11,10 @@ Negative score = the knockdown suppresses that cytokine's program. Positive = it
 ## Where to run it
 
 Colab with Google Drive as the archive. The raw files are downloaded **once**; after that
-every session reads ~1–4 GB of reduced matrices instead of 20 GB of HDF5.
+every session reads ~1â€“4 GB of reduced matrices instead of 20 GB of HDF5.
 
 1. Upload `cytomap_starter.zip` to Drive at `MyDrive/cytomap/`.
-2. Run `notebooks/01_setup_colab.ipynb` once (1–3 hours, mostly downloading).
+2. Run `notebooks/01_setup_colab.ipynb` once (1â€“3 hours, mostly downloading).
 3. Run `notebooks/02_session_colab.ipynb` every day after that (~3 minutes to start).
 
 Locally it is the same scripts; just set the paths in `config.py` or export
@@ -60,8 +60,8 @@ table is missing or empty, so the script never half-fails.
 
 ## Tests
 
-- `tests/test_synthetic.py` — scoring and evaluation maths on planted effects. Seconds, no data.
-- `tests/test_pipeline.py` — builds fake `.h5ad`/`.h5mu`/`DEGs.csv` with the published field
+- `tests/test_synthetic.py` â€” scoring and evaluation maths on planted effects. Seconds, no data.
+- `tests/test_pipeline.py` â€” builds fake `.h5ad`/`.h5mu`/`DEGs.csv` with the published field
   names and runs all six scripts end to end. This is the one that exercises the file
   reading. Run it on Colab once before touching the real data.
 
@@ -78,6 +78,18 @@ table is missing or empty, so the script never half-fails.
 
 ## Limitations
 
+- Replication and every regulator call rest on the donor-split halves, which carry
+  ~1,055-1,116 knockdowns against 6,029-6,388 in the full data: the per-donor-pair DE
+  stats only cover knockdowns with enough cells in two donors. That is ~17% of the
+  screen. The benchmark itself (recovery, specificity, the gate) runs on the full data
+  and is unaffected.
+- One of three available donor-disjoint pairings is used; the pipeline pre-specifies it.
+- The non-canonical regulator count is not selective as the threshold stands: 1,769 of
+  1,835 testable knockdowns appear, because `specificity_z` is a within-gene z-score
+  across 85 axes and ~3.9 axes per gene clear |z| > 2 by construction. See
+  `notes/results_final.md` for the per-condition alternatives. Do not quote it as a
+  discovery count.
+
 - **No guide-level replication.** `GWCD4i.DE_stats.by_guide.h5mu` (27.4 GB) is not
   downloaded; main + donors already comes to 31.3 GB. Replication is therefore
   donor-disjoint only, which is the stronger of the two tests anyway (shared clones
@@ -85,21 +97,21 @@ table is missing or empty, so the script never half-fails.
   `distal_offtarget_flag` and `neighboring_gene_KD`, both applied via
   `config.EXCLUDE_FLAGS`, rather than on comparing two guides against the same gene.
   State this in the report rather than implying two independent guide estimates.
-- **Four canonical suppressors are absent from the screen** � IL2RG, JAK1, JAK3, TGFBR1.
+- **Four canonical suppressors are absent from the screen** — IL2RG, JAK1, JAK3, TGFBR1.
   They were designed into the library with correctly placed guides but were recovered in
-  only 1�7 cells per guide against a screen-wide median of 234, so no DE contrast exists
+  only 1–7 cells per guide against a screen-wide median of 234, so no DE contrast exists
   for them. `notes/missing_gold_genes.md` has the evidence. They stay in
   `gold_standard.csv`; `recovery()` reports `n_gold_in_screen` per cytokine.
 - **IL6R is knocked down but never on-target significant.** Baseline expression in these
   cells is ~0.02, about 40x below JAK2's. The IL-6 axis rests on IL6ST/gp130, which is
   retained. Same note.
-- **Three axes are underpowered** � IL-21, IL-4, IL-6 have two usable suppressors each.
+- **Three axes are underpowered** — IL-21, IL-4, IL-6 have two usable suppressors each.
   They are reported, flagged `underpowered`, and excluded from headline claims
   (`config.MIN_GOLD = 3`). See `notes/prespecified_rules.md`.
 - **The enhancer direction is not a ranking benchmark.** Every listed enhancer is present
-  in the screen, but the sets hold 1�3 genes and only IL-2 reaches `MIN_GOLD`. Report the
+  in the screen, but the sets hold 1–3 genes and only IL-2 reaches `MIN_GOLD`. Report the
   mimic direction as a direction check on named brakes, not as AUPRC.
   `notes/expected_gold_coverage.md` has the counts.
-- **~6,000�6,400 knockdowns survive QC per condition**, not the ~11,000 the proposal
+- **~6,000–6,400 knockdowns survive QC per condition**, not the ~11,000 the proposal
   assumed. This roughly doubles every random AUPRC baseline. The 3x live-axis gate is
   **not** relaxed to compensate; the baseline shift is reported instead.
