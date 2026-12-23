@@ -96,6 +96,10 @@ table is missing or empty, so the script never half-fails.
 - **Three axes are underpowered** — IL-21, IL-4, IL-6 have two usable suppressors each.
   They are reported, flagged `underpowered`, and excluded from headline claims
   (`config.MIN_GOLD = 3`). See `notes/prespecified_rules.md`.
+- **The enhancer direction is not a ranking benchmark.** Every listed enhancer is present
+  in the screen, but the sets hold 1–3 genes and only IL-2 reaches `MIN_GOLD`. Report the
+  mimic direction as a direction check on named brakes, not as AUPRC.
+  `notes/expected_gold_coverage.md` has the counts.
 - **~6,000–6,400 knockdowns survive QC per condition**, not the ~11,000 the proposal
   assumed. This roughly doubles every random AUPRC baseline. The 3x live-axis gate is
   **not** relaxed to compensate; the baseline shift is reported instead.

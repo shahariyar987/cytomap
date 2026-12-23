@@ -1,4 +1,4 @@
-# Why four canonical gold genes are absent, and why IL6R never clears on-target
+# Why five canonical gold genes are absent, and why IL6R never clears on-target
 
 Written on day 2, from the authors' own supplementary tables, before any score existed.
 
@@ -73,3 +73,40 @@ expression in these cells is ~0.02, about 40-fold below that of JAK2, so the pse
 on-target contrast never reaches significance and IL6R is excluded by the on-target QC
 filter; the IL-6 axis in CD4+ T cells therefore rests on IL6ST/gp130, which is retained,
 and the IL-6 axis is reported as underpowered.
+
+## 3. IRF9 — knocked down hard, excluded because the guides also hit a neighbour
+
+A third, distinct case, found when the expected gold coverage was computed per cytokine.
+IRF9 is the strongest knockdown of any gene examined here: two guides, ~1,900-2,000 cells
+each, Welch t = -101 (Rest), -92 (Stim8hr), -115 (Stim48hr), and `ontarget_significant`
+is **True** in all three conditions. It is nonetheless dropped from the analysis, because
+`neighboring_gene_KD` is **True** in all three conditions and that flag is in
+`config.EXCLUDE_FLAGS`.
+
+The library metadata records no non-target gene within 2 kb of either guide — both sit
+7-31 bp from the IRF9 TSS, `putative_bidirectional_promoter` is False, and the nearest
+non-target gene is **RNF31 at ~3.8 kb**. So the flag is empirical, not positional: the
+authors observed knockdown of a neighbouring gene in the data itself rather than
+predicting it from the guide's position.
+
+**One sentence for the Discussion:** IRF9 was the most efficiently knocked-down gene in
+this gold standard (t = -92 to -115, significant on target in all three conditions) but is
+excluded by the authors' own `neighboring_gene_KD` flag, which is set in every condition
+despite no non-target gene lying within 2 kb of either guide (nearest is RNF31 at ~3.8 kb);
+the exclusion is deliberately conservative, since the differential expression cannot be
+attributed to IRF9 rather than to its co-knocked-down neighbour.
+
+This is the only gold gene lost to an off-target/neighbour flag rather than to dropout or
+low expression. It costs the IFN-beta axis one suppressor, leaving it with five, so it does
+not change which axes are powered.
+
+## Summary: the three failure modes
+
+| mode | genes | what the data shows |
+|---|---|---|
+| cell dropout | IL2RG, JAK1, JAK3, TGFBR1 | designed, correctly placed, 1-7 cells per guide |
+| too lowly expressed to confirm | IL6R | ~1,000 cells, guide-level KD significant, baseline ~0.02 |
+| neighbour co-knockdown | IRF9 | t = -101, on-target significant, `neighboring_gene_KD` set |
+
+None is a defect in the gold standard, and none is a naming mismatch. All six genes stay
+listed in `gold_standard.csv`.
