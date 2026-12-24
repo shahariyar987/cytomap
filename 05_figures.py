@@ -5,6 +5,7 @@
   Fig 4  Donor-half and guide replication                            (RQ2)
   Fig 5  Robust non-canonical regulators x cytokine x condition      (RQ3)
   Fig 6  Recovery vs activation state, lift and AUPRC                (RQ3)
+  Fig 7  Signature collinearity and recovery after ISG removal       (RQ2)
 
 Fig 1 (study schematic) is drawn by hand in draw.io.
 """
@@ -365,6 +366,70 @@ def fig6_context() -> None:
     viz.save(fig, F / "fig6_context.png")
 
 
+# ---------------------------------------------------------------------------
+# Fig 7: how independent are the live axes?
+# ---------------------------------------------------------------------------
+def fig7_collinearity() -> None:
+    """Left: the live axes are not independent. Right: that does not by itself make
+    their recovery an artefact -- most survive removal of the shared ISG genes."""
+    pc, pr = T / "collinearity_signature_corr.csv", T / "collinearity_isg_removed_recovery.csv"
+    if not pc.exists() or not pr.exists():
+        print("  skipping Fig 7: run 09_collinearity.py")
+        return
+    R = pd.read_csv(pc, index_col=0)
+    d = pd.read_csv(pr)
+    gate = pd.read_csv(T / "gate_live_axes.csv")
+    live = sorted(gate[gate.live & ~gate.underpowered].cytokine.unique())
+    grp = pd.read_csv(T / "collinearity_groups.csv", index_col=0)["group"]
+    order = sorted(live, key=lambda c: (grp.get(c, 0), c))
+
+    fig, axes = plt.subplots(1, 2, figsize=(6.9, 3.3), constrained_layout=True,
+                             gridspec_kw={"width_ratios": [1, 1.12]})
+    ax = axes[0]
+    M = R.loc[order, order].to_numpy(dtype=float)
+    im = ax.imshow(M, cmap=viz.DIVERGING, norm=viz.signed_norm(1.0), aspect="equal")
+    ax.set_xticks(range(len(order)), order, rotation=90, fontsize=6)
+    ax.set_yticks(range(len(order)), order, fontsize=6)
+    for i in range(len(order)):
+        for j in range(len(order)):
+            ax.text(j, i, f"{M[i, j]:.2f}", ha="center", va="center", fontsize=4.4,
+                    color=viz.TEXT_PRIMARY if abs(M[i, j]) < 0.6 else viz.SURFACE)
+    ax.set_title("signature correlation (log_fc, 6069 shared genes)", fontsize=7)
+    viz.bare(ax)
+    cb = fig.colorbar(im, ax=ax, shrink=0.62, pad=0.02)
+    cb.set_label("Spearman rho", fontsize=6)
+    cb.ax.tick_params(labelsize=5.5)
+    cb.outline.set_visible(False)
+
+    ax = axes[1]
+    pal = list(viz.SERIES.values())
+    sub = d.dropna(subset=["lift_isg_removed"])
+    for i, cond in enumerate([c for c in C.CONDITIONS if c in set(sub.condition)]):
+        g = sub[sub.condition == cond]
+        ax.scatter(g.lift_full, g.lift_isg_removed, s=24, color=pal[i % len(pal)],
+                   label=cond, zorder=3, edgecolors=viz.SURFACE, linewidths=0.6)
+        for _, r in g.iterrows():
+            if r.pct_lift_lost > 70 or r.lift_isg_removed < C.LIVE_LIFT:
+                ax.annotate(f" {r.cytokine}", xy=(r.lift_full, r.lift_isg_removed),
+                            fontsize=5, color=pal[i % len(pal)], va="center")
+    lim = [0.5, max(sub.lift_full.max(), sub.lift_isg_removed.max()) * 2]
+    ax.plot(lim, lim, color=viz.TEXT_SECONDARY, lw=0.7, ls=(0, (3, 2)), zorder=1)
+    ax.axhline(C.LIVE_LIFT, color=viz.TEXT_SECONDARY, lw=0.6)
+    ax.annotate(f"{C.LIVE_LIFT:g}x gate", xy=(lim[0] * 1.2, C.LIVE_LIFT), fontsize=5,
+                va="bottom", color=viz.TEXT_SECONDARY)
+    ax.set_xscale("log"); ax.set_yscale("log")
+    ax.set_xlim(*lim); ax.set_ylim(*lim)
+    ax.set_xlabel("AUPRC lift, full signature")
+    ax.set_ylabel("AUPRC lift, IFN-beta-shared genes removed")
+    ax.set_title("below the dashed line = lift lost to shared ISG genes", fontsize=7)
+    ax.grid(alpha=0.7); ax.set_axisbelow(True)
+    ax.legend(loc="lower right", fontsize=6)
+    viz.bare(ax)
+    fig.suptitle("The live axes are not independent, but their recovery is not "
+                 "only shared ISG content", fontsize=8.5)
+    viz.save(fig, F / "fig7_collinearity.png")
+
+
 if __name__ == "__main__":
     viz.use_paper_style()
     F.mkdir(parents=True, exist_ok=True)
@@ -374,5 +439,6 @@ if __name__ == "__main__":
     fig4_replication()
     fig5_regulators()
     fig6_context()
+    fig7_collinearity()
     print(f"\nfigures in {F}")
     print("Fig 1 (study schematic) is drawn by hand in draw.io.")

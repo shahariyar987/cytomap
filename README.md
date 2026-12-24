@@ -36,6 +36,7 @@ python 05_figures.py
 python 06_modules.py             # HS / TCR module selectivity (protocol: notes/hs_prespec.md)
 python 07_shortlist.py           # ranked non-gold shortlist per live axis
 python 08_followups.py           # TNF null, TYK2/IL-10, context-dependence
+python 09_collinearity.py        # how independent are the live axes? (answer: 2-4, not 8)
 ```
 
 `02b_reduce.py` keeps the signature genes plus a random pool of 6,000 more (the pool the
@@ -89,6 +90,23 @@ on the primary path and Fallback A is not maintained. The code and its tests are
 decision, but no result in the report comes from that path and it is not re-run.
 
 ## Limitations
+
+- **The 8 live axes are not 8 independent axes.** Their signatures cluster into two
+  groups (seven of them in one ISG/STAT1-like group, IL-10 anti-correlated with it);
+  the first eigenvalue carries 63% of the variance, the participation ratio is 2.36,
+  and 4 components are needed for 90%. Report recovery across **2 signature groups,
+  effective dimensionality 2-4**, never "8 independent axes". IL-2 and IL-15 are
+  near-duplicates (score rho 0.93-0.96).
+- **IL-12 and IL-27 are ISG-dependent.** Removing genes shared with the IFN-beta
+  signature costs IL-12 40/77/98% of its lift and IL-27 85/25/93%; IL-27 at Stim48hr
+  falls below the gate. They are not independent successes. See
+  `notes/results_round3.md`.
+- **No module survived its own pre-specified test.** The heparan-sulfate module was
+  significant in 1 of 3 conditions against a bar of 2 of 3 (`notes/hs_prespec.md`,
+  frozen in commit 784add6). The TCR module is real but global, not cytokine-selective.
+- **The IL-10 reversal result is withdrawn.** "TYK2 knockdown enhances IL-10" is ISG
+  depletion: IFNAR1 and STAT2, with no IL-10 role, score as high as TYK2 does. IL-10's
+  blocker side (STAT3) survives.
 
 - Replication and every regulator call rest on the donor-split halves, which carry
   ~1,055-1,116 knockdowns against 6,029-6,388 in the full data: the per-donor-pair DE
