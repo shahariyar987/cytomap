@@ -18,6 +18,11 @@ from cytomap.core import build_signatures
 from cytomap.io import build_signatures_from_suppl, load_deg_table, read_obs_var
 
 FALLBACK = "--fallback" in sys.argv
+# Sensitivity branch. `well_biased` marks dictionary rows the authors flag as driven by
+# well position rather than cytokine. It is set on 2.1% of all CD4_Memory_T_cell rows
+# but 10.4% of the rows that clear SIG_PADJ and SIG_LFC, so it is enriched exactly where
+# signatures are built. The primary run keeps them -- no pre-specified rule drops them.
+DROP_WELL_BIASED = "--drop-well-biased" in sys.argv
 
 _, var = read_obs_var(str(C.DE_MAIN))
 universe = set(var["gene_name"].astype(str)) if "gene_name" in var else set(var.index.astype(str))
@@ -34,8 +39,16 @@ if FALLBACK:
     sigs = build_signatures_from_suppl(tables, universe, C.SIG_PADJ, C.SUPPL_LFC,
                                        C.SIG_TOPK, C.SIG_MIN)
 else:
-    deg, cols = load_deg_table(str(C.DEG_CSV), C, cell_types=[C.CELL_TYPE])
+    deg, cols = load_deg_table(str(C.DEG_CSV), C, cell_types=[C.CELL_TYPE],
+                               extra_cols=["well_biased"])
     print("rows for", C.CELL_TYPE, ":", len(deg))
+    if DROP_WELL_BIASED:
+        if "well_biased" not in deg.columns:
+            raise SystemExit("--drop-well-biased: no `well_biased` column in the DEG table")
+        n0 = len(deg)
+        deg = deg[~deg.well_biased.astype(bool)]
+        print(f"SENSITIVITY: dropped {n0 - len(deg)} well_biased rows "
+              f"({100 * (n0 - len(deg)) / n0:.1f}%), {len(deg)} remain")
     sigs = build_signatures(deg, cols, C.CELL_TYPE, universe, C.SIG_PADJ, C.SIG_LFC,
                             C.SIG_TOPK, C.SIG_MIN)
 

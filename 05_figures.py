@@ -4,6 +4,7 @@
   Fig 3  Specificity: cytokine ranking x gold-standard set           (RQ2)
   Fig 4  Donor-half and guide replication                            (RQ2)
   Fig 5  Robust non-canonical regulators x cytokine x condition      (RQ3)
+  Fig 6  Recovery vs activation state, lift and AUPRC                (RQ3)
 
 Fig 1 (study schematic) is drawn by hand in draw.io.
 """
@@ -297,6 +298,73 @@ def fig5_regulators(top_n: int = 25) -> None:
     viz.save(fig, F / "fig5_regulators.png")
 
 
+# ---------------------------------------------------------------------------
+# Fig 6: how recovery moves with activation state
+# ---------------------------------------------------------------------------
+FAMILY_COLOR = {"gamma-chain": viz.SERIES["connectivity"],
+                "interferon": viz.SERIES["correlation"],
+                "other": viz.TEXT_SECONDARY}
+
+
+def fig6_context() -> None:
+    """Both panels, because lift alone misleads: a lift of 3132 can be one gold gene
+    at rank 2. AUPRC on the right gives the absolute scale the lift ratio hides."""
+    p = T / "followup_context.csv"
+    if not p.exists():
+        print("  skipping Fig 6: results/tables/followup_context.csv not found "
+              "(run 08_followups.py)")
+        return
+    d = pd.read_csv(p)
+    if d.empty:
+        print("  skipping Fig 6: no powered axes with all three conditions")
+        return
+    conds = [c for c in C.CONDITIONS]
+    x = np.arange(len(conds))
+    fig, axes = plt.subplots(1, 2, figsize=(6.6, 3.2), constrained_layout=True)
+
+    for ax, (stem, lab, logy) in zip(axes, [("lift_", "AUPRC lift over random", True),
+                                            ("AUPRC_", "AUPRC", True)]):
+        ends = []
+        for _, r in d.iterrows():
+            y = np.array([r[f"{stem}{c}"] for c in conds], dtype=float)
+            col = FAMILY_COLOR.get(r.family, viz.TEXT_SECONDARY)
+            lw = 1.6 if r.family != "other" else 0.9
+            ax.plot(x, y, color=col, lw=lw, marker="o", ms=3.4,
+                    alpha=1.0 if r.family != "other" else 0.55, zorder=3,
+                    markeredgecolor=viz.SURFACE, markeredgewidth=0.5)
+            ends.append((float(y[-1]), r.cytokine, col))
+        if logy:
+            ax.set_yscale("log")
+        # Direct labels at the line ends, pushed apart in log space. IL-2 and IL-15 end
+        # within 7% of each other on the AUPRC panel and overprint without this.
+        ends.sort()
+        lo, span = -1e9, np.log10(max(e[0] for e in ends) / min(e[0] for e in ends))
+        gap = span * 0.045
+        for val, name, col in ends:
+            yl = max(np.log10(val), lo + gap)
+            lo = yl
+            ax.annotate(f" {name}", xy=(x[-1], val), xytext=(x[-1] + 0.06, 10 ** yl),
+                        fontsize=5.5, va="center", ha="left", color=col,
+                        annotation_clip=False,
+                        arrowprops=None if abs(yl - np.log10(val)) < gap * 0.3 else
+                        dict(arrowstyle="-", lw=0.4, color=col, shrinkA=1, shrinkB=1))
+        ax.set_xticks(x, conds)
+        ax.set_xlim(-0.15, len(conds) - 1 + 0.75)
+        ax.set_ylabel(lab)
+        ax.grid(axis="y", alpha=0.7)
+        ax.set_axisbelow(True)
+        viz.bare(ax)
+    axes[0].axhline(C.LIVE_LIFT, color=viz.TEXT_SECONDARY, lw=0.6, ls=(0, (3, 2)))
+    axes[0].annotate(f"{C.LIVE_LIFT:g}x gate", xy=(1.0, C.LIVE_LIFT), fontsize=5,
+                     va="bottom", ha="center", color=viz.TEXT_SECONDARY)
+    fig.suptitle("Recovery of known suppressors shifts with activation state "
+                 "(powered axes only)", fontsize=8.5)
+    fig.supxlabel("blue, common gamma-chain (IL-2, IL-7, IL-15)   |   "
+                  "orange, interferon (IFN-beta, IFN-gamma)   |   grey, other",
+                  fontsize=5.5, color=viz.TEXT_SECONDARY)
+    viz.save(fig, F / "fig6_context.png")
+
+
 if __name__ == "__main__":
     viz.use_paper_style()
     F.mkdir(parents=True, exist_ok=True)
@@ -305,5 +373,6 @@ if __name__ == "__main__":
     fig3_specificity()
     fig4_replication()
     fig5_regulators()
+    fig6_context()
     print(f"\nfigures in {F}")
     print("Fig 1 (study schematic) is drawn by hand in draw.io.")

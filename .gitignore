@@ -9,3 +9,5 @@ results/
 figures/
 !results/.gitkeep
 results_rehearsal/
+
+results_wellqc/

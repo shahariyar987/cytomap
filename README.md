@@ -33,6 +33,9 @@ python 02b_reduce.py               # compact .npz; run once, archive to Drive
 python 03_score.py                 # 3 methods x 3 conditions + donor/guide splits
 python 04_evaluate.py              # recovery, specificity, replication, regulators
 python 05_figures.py
+python 06_modules.py             # HS / TCR module selectivity (protocol: notes/hs_prespec.md)
+python 07_shortlist.py           # ranked non-gold shortlist per live axis
+python 08_followups.py           # TNF null, TYK2/IL-10, context-dependence
 ```
 
 `02b_reduce.py` keeps the signature genes plus a random pool of 6,000 more (the pool the
@@ -75,6 +78,15 @@ table is missing or empty, so the script never half-fails.
 - `in_gold_set` in the regulator tables is direction-aware. A known brake whose knockdown
   strengthens a response is *known*, not novel. Without that check every SOCS/CISH gene
   lands in the novel column.
+
+## Fallback A is retired
+
+The day-5 gate passed with **8 powered live axes against a requirement of 3**
+(`results/tables/gate_live_axes.csv`). The dictionary join works, so the project stays
+on the primary path and Fallback A is not maintained. The code and its tests are kept
+(`02_build_signatures.py --fallback`, `cytomap/io.build_signatures_from_suppl`,
+`tests/test_fallback_suppl.py`) because they are cheap to keep and they document the
+decision, but no result in the report comes from that path and it is not re-run.
 
 ## Limitations
 

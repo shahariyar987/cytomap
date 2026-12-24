@@ -98,12 +98,19 @@ def disjoint_donor_pairs(modalities: list[str]) -> list[tuple[str, str]]:
     return out
 
 
-def load_deg_table(path: str, cfg, cell_types: list[str] | None = None, chunksize=2_000_000):
-    """Stream the 3.2 GB Cytokine Dictionary DEGs.csv, keeping only CD4 cell types."""
+def load_deg_table(path: str, cfg, cell_types: list[str] | None = None, chunksize=2_000_000,
+                   extra_cols: list[str] | None = None):
+    """Stream the 3.2 GB Cytokine Dictionary DEGs.csv, keeping only CD4 cell types.
+
+    `extra_cols` carries through columns that are not part of DEG_COLS -- the streaming
+    reader passes `usecols`, so anything not named here never reaches the caller. Used
+    for the `well_biased` sensitivity branch. Names absent from the file are ignored."""
     head = pd.read_csv(path, nrows=5)
     cols = {k: detect_col(head, v) for k, v in cfg.DEG_COLS.items()}
+    use = list(cols.values()) + [c for c in (extra_cols or [])
+                                 if c in head.columns and c not in cols.values()]
     keep = []
-    for chunk in pd.read_csv(path, usecols=list(cols.values()), chunksize=chunksize):
+    for chunk in pd.read_csv(path, usecols=use, chunksize=chunksize):
         if cell_types:
             chunk = chunk[chunk[cols["cell_type"]].isin(cell_types)]
         keep.append(chunk)

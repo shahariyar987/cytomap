@@ -72,7 +72,6 @@ if rep:
     pd.concat(rep).to_csv(T / "replication.csv", index=False)
 if regs:
     allr = pd.concat(regs)
-    allr.to_csv(T / "regulators_all.csv", index=False)
     # `gold_role` is per CYTOKINE, so STAT2 -- gold for IFN-beta -- carries an empty
     # role on the IL-12 axis and would be called "non-canonical" there. A gene that is
     # canonical anywhere is not a novel regulator; it is the known machinery acting on a
@@ -80,6 +79,9 @@ if regs:
     # of every gold set, in both directions, so the column means what its name says.
     gold_anywhere = {g for d in (block, mimic) for v in d.values() for g in v}
     allr["gold_anywhere"] = allr.knockdown.isin(gold_anywhere)
+    # Written AFTER gold_anywhere exists. It used to be written before, so every
+    # downstream reader saw a table without the column and silently skipped the filter.
+    allr.to_csv(T / "regulators_all.csv", index=False)
     novel = allr[~allr.in_gold_set & (allr.gold_role == "") & ~allr.gold_anywhere
                  & (allr.specificity_z.abs() > 2)]
     novel.to_csv(T / "regulators_noncanonical.csv", index=False)
