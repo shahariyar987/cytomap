@@ -1,0 +1,8 @@
+cytokine,median_pct_lost_rm,median_pct_lost_pc2,median_pct_lost_pc1_control,class_rm,class_pc2,class_pc1_control,agree
+IFN-gamma,-49.8,93.7,3.5,little change,collapses,little change,False
+IL-10,35.7,-247.1,-66.5,little change,improves,improves,False
+IL-12,76.7,99.2,-0.2,collapses,collapses,little change,True
+IL-15,-1738.2,-9366.4,0.3,improves,improves,little change,True
+IL-2,-358.5,-3000.4,16.8,improves,improves,little change,True
+IL-27,84.7,72.0,-0.0,collapses,collapses,little change,True
+IL-7,-212.2,-114.9,84.7,improves,improves,collapses,True

@@ -1,0 +1,60 @@
+{
+  "v": 5,
+  "createdOnFiles": { "v": 1, "at": "2026-12-24T14:55:32Z" },
+  "lists": "css",
+  "format": { "v": 1, "shared": ["project/deck.css"] },
+  "title": "CytoMap",
+  "cover": "cover",
+  "order": [
+    "cover",
+    "gap",
+    "join",
+    "score",
+    "gates",
+    "benchmark",
+    "replication",
+    "collinear",
+    "split",
+    "robust",
+    "unexplained",
+    "claim",
+    "context",
+    "tnf",
+    "breadth",
+    "negatives",
+    "claimed"
+  ],
+  "sections": {
+    "s1": {
+      "description": "The gap, the two datasets, the score that joins them, and the gates fixed before any result existed.",
+      "start": "cover"
+    },
+    "s2": {
+      "description": "What the benchmark recovers, and how reproducible each method is across donor-disjoint halves.",
+      "start": "benchmark"
+    },
+    "s3": {
+      "description": "The eight surviving axes are not eight independent tests.",
+      "start": "collinear"
+    },
+    "s4": {
+      "description": "Removing the dictionary's shared component: the three-way split, what replicates, and what stays unexplained.",
+      "start": "split"
+    },
+    "s5": {
+      "description": "Context-dependence, the clean negative, the reusable diagnostic, and what is not claimed.",
+      "start": "context"
+    }
+  },
+  "faces": {
+    "eb-garamond": {
+      "family": "EB Garamond",
+      "href": "https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400..700&family=Public+Sans:wght@400;600&display=swap"
+    },
+    "public-sans": {
+      "family": "Public Sans",
+      "href": "https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400..700&family=Public+Sans:wght@400;600&display=swap"
+    }
+  },
+  "designSystems": []
+}

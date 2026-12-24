@@ -1,0 +1,40 @@
+<section id="benchmark" class="alt withfoot" data-transition="fade">
+<p class="eyebrow">RQ1 — it recovers</p>
+<h2>Eight axes clear the gate. One fails completely.</h2>
+<div class="row" style="margin-top:30px;gap:40px;align-items:flex-start">
+  <div style="width:1040px">
+    <table class="t-num compact">
+      <tr><th>cytokine</th><th>AUPRC<br>Rest</th><th>lift</th><th>AUPRC<br>8 hr</th><th>lift</th><th>AUPRC<br>48 hr</th><th>lift</th></tr>
+      <tr><td>IFN-β</td><td>0.606</td><td>730</td><td>0.781</td><td>979</td><td>0.805</td><td>1029</td></tr>
+      <tr><td>IFN-γ</td><td>0.541</td><td>815</td><td>0.535</td><td>670</td><td>0.060</td><td>77</td></tr>
+      <tr><td>IL-12</td><td>0.170</td><td>205</td><td>0.085</td><td>106</td><td>0.202</td><td>258</td></tr>
+      <tr><td>IL-27</td><td>0.045</td><td>68</td><td>0.111</td><td>233</td><td>0.014</td><td>29</td></tr>
+      <tr><td>IL-10</td><td>0.001</td><td>1.5</td><td>0.007</td><td>10.2</td><td>0.036</td><td>58</td></tr>
+      <tr><td>IL-7</td><td>0.001</td><td>3.0</td><td>0.012</td><td>25.5</td><td>0.252</td><td>805</td></tr>
+      <tr><td>IL-15</td><td>0.000</td><td>0.8</td><td>0.001</td><td>2.5</td><td>0.008</td><td>16.5</td></tr>
+      <tr><td>IL-2</td><td>0.000</td><td>0.8</td><td>0.001</td><td>1.5</td><td>0.007</td><td>11.9</td></tr>
+      <tr><td style="color:#C2501A;font-weight:600">TNF-α</td><td style="color:#C2501A">0.001</td><td style="color:#C2501A">0.9</td><td style="color:#C2501A">0.001</td><td style="color:#C2501A">1.0</td><td style="color:#C2501A">0.001</td><td style="color:#C2501A">1.1</td></tr>
+    </table>
+    <p class="small" style="margin-top:18px">Baseline AUPRC 0.0003–0.001 throughout. TNF-α, marked in orange, is the clean negative — and it has more gold genes than any other axis.</p>
+  </div>
+  <div class="col" style="width:584px;gap:18px">
+    <div class="card is-good tight">
+      <p class="num" style="font-size:52px">45</p>
+      <h3>direction-correct recoveries</h3>
+      <p class="cap">gene × axis × condition</p>
+    </div>
+    <div class="card is-good tight">
+      <p class="num" style="font-size:52px">25</p>
+      <h3>distinct gene × axis pairs</h3>
+      <p class="cap">six genes act on more than one axis</p>
+    </div>
+    <div class="card is-good tight">
+      <p class="num" style="font-size:52px">17</p>
+      <h3>distinct genes</h3>
+      <p class="cap">IFNAR1, STAT1/2/3/5A/5B/6, JAK2, TYK2, IFNGR1/2, IL2RB, IL4R, IL21R, IRF1, PTPN2, SOCS3</p>
+    </div>
+  </div>
+</div>
+<p class="foot">All 8 live powered axes yield at least one recovery, as do the 3 underpowered ones. The only benchmarked axis with none is TNF-α.</p>
+<aside>Three numbers, not one, because genes recur across axes and conditions. Quoting 45 alone invites the reader to think there are 45 different genes. There are 17.</aside>
+</section>

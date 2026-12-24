@@ -146,5 +146,19 @@ decision, but no result in the report comes from that path and it is not re-run.
   assumed. This roughly doubles every random AUPRC baseline. The 3x live-axis gate is
   **not** relaxed to compensate; the baseline shift is reported instead.
 
+- `slides/` — the 17-slide deck's source files, one HTML section per slide.
+  Its figures live in `results/figures/`; see `slides/README.md`.
+
+## What is in this repository, and what is not
+
+Committed: all code, the frozen gold standard, the pre-specification notes, every
+result table the report footnotes, every figure, the report and the slides.
+
+Not committed: the ~35 GB of raw downloads (`data/`, fetched by `00_download.sh`)
+and the heavy derived matrices (`results/reduced/`, `results/scores/`,
+`results/signatures.pkl`), which the scripts regenerate. `.gitignore` names the
+script that rebuilds each one. Everything the report cites is here; rerunning the
+pipeline needs the downloads.
+
 - `reports/report.md` — the write-up. Every number footnoted to the script and commit
   that produced it.

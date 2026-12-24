@@ -1,0 +1,32 @@
+<section id="tnf" class="alt withfoot" data-transition="fade">
+<p class="eyebrow">The cleanest negative</p>
+<h2>TNF-α has the most gold genes and recovers none of them</h2>
+<p class="lead" style="margin-top:20px;max-width:1500px;font-size:28px">Lift 0.9 / 1.0 / 1.1, AUPRC 0.001 in every condition. Three explanations ruled out, two that survive.</p>
+<div class="row" style="margin-top:24px;gap:22px">
+  <div class="card tight">
+    <h3 style="font-size:25px;color:#76808C">Not a small signature</h3>
+    <p class="cardtext">187 genes, <span class="b ink">43rd percentile</span> for size, median |log FC| 0.079 against an axis-wide median of 0.068 — above average.</p>
+  </div>
+  <div class="card tight">
+    <h3 style="font-size:25px;color:#76808C">Not a dead axis</h3>
+    <p class="cardtext">Score SD 1.54 / 1.67 / 1.99 — <span class="b ink">55th to 78th percentile</span>. Knockdowns do move it; they are just not the right knockdowns.</p>
+  </div>
+  <div class="card tight">
+    <h3 style="font-size:25px;color:#76808C">Not gene overlap</h3>
+    <p class="cardtext">Median <span class="b ink">23%</span> of its genes shared with another axis — unremarkable for this dictionary.</p>
+  </div>
+</div>
+<div class="row" style="margin-top:20px;gap:32px">
+  <div class="card is-warn tight">
+    <h3 style="color:#C2501A">1 · A direction mismatch — and it is our gold standard's fault</h3>
+    <p class="cardtext">The dictionary's CD4 TNF response is <span class="b ink">up/down = 0.25, the 25th percentile</span>: mostly repression. The gold set assumes NF-κB-driven <i>induction</i>, so it names knockdowns expected to reduce an up-regulated program the signature largely does not contain. RELA moves 30% of all axes at 8 hr — but not this one, and positively when it does.</p>
+  </div>
+  <div class="card is-info tight">
+    <h3>2 · Paracrine context</h3>
+    <p class="cardtext">TNF response in PBMC culture is <span class="b ink">monocyte-dominated</span>. The CD4 signature may be largely secondary — responding to monocyte-derived mediators. The sorted, CRISPRi-edited cells have no monocytes, so no knockdown in CD4's own receptor pathway could reproduce it.</p>
+    <p class="cap">Both accounts can hold. Separating them needs a CD4-monoculture dictionary, which does not exist.</p>
+  </div>
+</div>
+<p class="foot"><span class="b ink">The transferable lesson:</span> a direction-aware benchmark must match its signature's own direction structure. Inspecting each signature's up/down ratio costs nothing and would have flagged TNF-α in advance.</p>
+<aside>We did not touch the gold standard — it was frozen before scoring. The failure is informative precisely because we left it alone.</aside>
+</section>

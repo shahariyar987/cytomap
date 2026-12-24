@@ -1,0 +1,34 @@
+<section id="robust" class="withfoot" data-transition="fade">
+<div style="display:flex;align-items:baseline;gap:24px">
+  <p class="eyebrow" style="margin:0">Does it depend on how “shared” is defined?</p>
+  <span class="posthoc">post-hoc</span>
+</div>
+<h2 style="margin-top:18px">Two unrelated definitions. <span class="teal">Five of seven agree.</span></h2>
+<div class="row" style="margin-top:34px;gap:40px;align-items:flex-start">
+  <div style="width:900px">
+    <table class="t-num" style="font-size:25px">
+      <tr><th>cytokine</th><th>delete IFN-β<br>genes</th><th>project out<br>PC2</th><th>agree</th></tr>
+      <tr><td>IL-12</td><td>76.7% lost</td><td>99.2% lost</td><td class="b teal">yes</td></tr>
+      <tr><td>IL-27</td><td>84.7% lost</td><td>72.0% lost</td><td class="b teal">yes</td></tr>
+      <tr><td>IL-15</td><td>improves</td><td>improves</td><td class="b teal">yes</td></tr>
+      <tr><td>IL-2</td><td>improves</td><td>improves</td><td class="b teal">yes</td></tr>
+      <tr><td>IL-7</td><td>improves</td><td>improves</td><td class="b teal">yes</td></tr>
+      <tr><td class="b" style="color:#C2501A">IFN-γ</td><td style="color:#C2501A">little change</td><td style="color:#C2501A">93.7% lost</td><td class="b" style="color:#C2501A">no</td></tr>
+      <tr><td class="b" style="color:#C2501A">IL-10</td><td style="color:#C2501A">little change</td><td style="color:#C2501A">improves</td><td class="b" style="color:#C2501A">no</td></tr>
+    </table>
+    <p class="small" style="margin-top:16px">PC2, not PC1, is the interferon direction — PC1 of the 87-axis matrix loads on G-CSF, IGF-1, IL-31 and RANKL, and the live axes barely touch it. PC1 served as the negative control and duly changed almost nothing.</p>
+  </div>
+  <div class="col" style="width:724px;gap:22px">
+    <div class="card is-good" style="padding:26px 30px">
+      <h3 style="color:#0F7A66">What rests on no exclusion at all</h3>
+      <p class="cardtext" style="font-size:25px">IL-7, IL-15 and IL-2 improve by one to two orders of magnitude under <span class="b ink">both</span> definitions. So does the IL-12 / IL-27 collapse. Neither needs a judgement about which axes are eligible to be tested.</p>
+    </div>
+    <div class="card is-info" style="padding:26px 30px">
+      <h3>Signature sizes, checked</h3>
+      <p class="cardtext" style="font-size:25px">No axis falls below <span class="b ink">25 genes</span> after removal; the smallest is IFN-γ at 107 of 300. And the ordering runs <span class="b">against</span> a shrinkage story — IFN-γ loses the most genes and is most robust, IL-7 loses the fewest and gains the most.</p>
+    </div>
+  </div>
+</div>
+<p class="foot">SVD of the column-standardised signature matrix, i.e. the Pearson correlation matrix across axes, not the covariance matrix. In the PC2 branch gene-set sizes are held fixed by construction.</p>
+<aside>Five of seven, not seven of seven. The next slide is about the two that disagree, because an earlier draft of this talk explained them away and the explanation was wrong.</aside>
+</section>

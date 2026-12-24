@@ -1,0 +1,23 @@
+<section id="negatives" class="alt withfoot" data-transition="fade">
+<p class="eyebrow">Three negatives, criterion stated first</p>
+<h2 style="font-size:58px">Nothing here survived its own test</h2>
+<div class="col" style="margin-top:18px;gap:12px">
+  <div class="card is-warn tight" style="padding:18px 24px">
+    <h3 style="font-size:26px">Heparan sulfate module — <span style="color:#C2501A">not supported</span></h3>
+    <p class="cardtext">Seven HS biosynthesis genes lit up together across the panel — the whole pathway, precursors through sulfation. <span class="b ink">Criterion, frozen before any HS score was read:</span> binders vs rest, p &lt; 0.05 in <span class="b">2 of 3</span> conditions. <span class="b ink">Result: 1 of 3.</span> Rest +0.426 (p = 0.022), 8 hr −0.054 (p = 0.907), 48 hr +0.132 (p = 0.124).</p>
+    <p class="cap">Coherence decays 0.711 → 0.220 → −0.126. The Rest-only pattern has a surface-capture reading — flagged <span class="b">post-hoc and untested</span>. Confounders are unremarkable, so the failure is not technical.</p>
+  </div>
+  <div class="card is-warn tight" style="padding:18px 24px">
+    <h3 style="font-size:26px">TYK2 enhances IL-10 — <span style="color:#C2501A">withdrawn</span></h3>
+    <p class="cardtext">The most consistent reversal in the benchmark (+16.0 Rest, q ≈ 10⁻⁵). <span class="b ink">Pre-specified test:</span> is IL-10 anti-correlated with IFN-β over the shared genes? <span class="b ink">Yes — ρ = −0.471</span>; 111 of 150 IL-10-down genes are IFN-β-up genes. Decisive detail: <span class="b">IFNAR1 and STAT2, with no role in IL-10 signalling, score as high as TYK2 does.</span></p>
+    <p class="cap">Loss of tonic type-I interferon signalling, read through an inverse-ISG axis. STAT3, IL-10's own blocker, survives the removal.</p>
+  </div>
+  <div class="card is-warn tight" style="padding:18px 24px">
+    <h3 style="font-size:26px">Specificity z as a selection rule — <span style="color:#C2501A">fails a priori</span></h3>
+    <p class="cardtext">It is a <span class="b ink">within-gene</span> z across 85 axes, so ~3.9 axes per gene clear |z| &gt; 2 <span class="b">by construction</span>. It selects each gene's most extreme axes, not genes. Observed: <span class="b ink">11,274 calls over 96% of testable knockdowns</span>. A filter that keeps 96% is not a filter.</p>
+    <p class="cap">Replaced by a ranked shortlist: top 20 per axis by q, ties broken on |score|. Rank, never threshold. <span class="b ink">No gene on it is claimed as a regulator.</span></p>
+  </div>
+</div>
+<p class="foot">Fig 5 had to be rebuilt: <code>gold_role</code> is per cytokine, so STAT2 counted as “non-canonical” on the IL-12 axis. The filter now excludes on the union of every gold set, both directions. Shortlist caveat: ~17% screen coverage in donor halves, median ρ ≈ 0.32.</p>
+<aside>Three slides' worth of work that produced nothing positive. Reporting it is the point of the next slide.</aside>
+</section>

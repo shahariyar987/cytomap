@@ -1,0 +1,159 @@
+:root {
+  --ink: #16222E;
+  --paper: #F7F5F0;
+  --paper-alt: #EDE9E0;
+  --card: #FFFFFF;
+  --body: #44515F;
+  --muted: #76808C;
+  --rule: #D8D2C6;
+  --blue: #1F6FD0;
+  --orange: #C2501A;
+  --teal: #0F7A66;
+}
+
+section {
+  box-sizing: border-box;
+  padding: 128px;
+  background: var(--paper);
+  font-family: 'Public Sans', Verdana, sans-serif;
+  color: var(--body);
+}
+
+h1, h2 {
+  font-family: 'EB Garamond', Georgia, serif;
+  color: var(--ink);
+  font-weight: 600;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+h1 { font-size: 112px; line-height: 1.04; }
+h2 { font-size: 64px; line-height: 1.1; }
+
+h3 {
+  font-family: 'Public Sans', Verdana, sans-serif;
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--ink);
+  margin: 0 0 12px 0;
+  line-height: 1.25;
+}
+
+p { font-size: 28px; line-height: 1.45; margin: 0; }
+
+/* ---- shared furniture ---- */
+.eyebrow {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--orange);
+  margin: 0 0 20px 0;
+}
+.sub { font-size: 40px; line-height: 1.3; color: var(--ink); margin: 28px 0 0 0; }
+.lead { font-size: 32px; line-height: 1.4; margin: 28px 0 0 0; }
+.small { font-size: 24px; line-height: 1.45; color: var(--muted); }
+.foot {
+  position: absolute; left: 128px; bottom: 64px; width: 1664px;
+  font-size: 24px; color: var(--muted); margin: 0;
+}
+.withfoot { padding: 128px 128px 160px; }
+.rule { border: none; border-top: 2px solid var(--rule); margin: 32px 0; }
+.blue { color: var(--blue); }
+.orange { color: var(--orange); }
+.teal { color: var(--teal); }
+.ink { color: var(--ink); }
+.b { font-weight: 600; }
+
+/* ---- figure card ---- */
+.figcard {
+  background: var(--card);
+  border: 2px solid var(--rule);
+  border-radius: 10px;
+  padding: 24px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.figcard img { display: block; }
+
+/* ---- tables ---- */
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 26px;
+  font-variant-numeric: tabular-nums;
+}
+th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--ink);
+  border-bottom: 2px solid var(--ink);
+  padding: 12px 18px 12px 0;
+  font-size: 24px;
+}
+td {
+  padding: 12px 18px 12px 0;
+  border-bottom: 1px solid var(--rule);
+  color: var(--body);
+}
+.t-num td, .t-num th { text-align: right; }
+table.compact { font-size: 23px; }
+table.compact th { padding: 8px 14px 8px 0; font-size: 22px; }
+table.compact td { padding: 7px 14px 7px 0; }
+.t-num td:first-child, .t-num th:first-child { text-align: left; }
+
+/* ---- cards ---- */
+.row { display: flex; gap: 32px; }
+.col { display: flex; flex-direction: column; gap: 24px; }
+.card {
+  background: var(--card);
+  border: 2px solid var(--rule);
+  border-radius: 10px;
+  padding: 32px;
+  box-sizing: border-box;
+  flex: 1;
+}
+.card .cardtext { font-size: 26px; line-height: 1.4; color: var(--body); }
+.card .num {
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: 72px;
+  line-height: 1;
+  color: var(--ink);
+  margin: 0 0 10px 0;
+}
+.card .cap { font-size: 24px; color: var(--muted); margin: 10px 0 0 0; }
+.card.tight { padding: 20px 24px; }
+.card.tight .num { font-size: 46px; }
+.card.tight h3 { font-size: 25px; margin-bottom: 8px; }
+.card.tight .cardtext { font-size: 24px; line-height: 1.35; }
+.card.tight .cap { font-size: 22px; line-height: 1.35; margin-top: 8px; }
+
+/* accent edges, paired with a word so colour never says it alone */
+.card.is-good { border-left: 10px solid var(--teal); }
+.card.is-warn { border-left: 10px solid var(--orange); }
+.card.is-info { border-left: 10px solid var(--blue); }
+
+/* ---- statement slide ---- */
+.statement { background: var(--ink); }
+.statement h1, .statement h2 { color: var(--paper); }
+.statement .eyebrow { color: #F0A070; }
+.statement p { color: #C9D3DC; }
+.statement .foot { color: #8A98A5; }
+
+/* ---- alt background ---- */
+.alt { background: var(--paper-alt); }
+
+/* ---- post-hoc marker ---- */
+.posthoc {
+  display: inline-block;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--orange);
+  border: 2px dashed var(--orange);
+  border-radius: 6px;
+  padding: 6px 14px;
+}

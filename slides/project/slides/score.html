@@ -1,0 +1,28 @@
+<section id="score" class="alt withfoot" data-transition="fade">
+<p class="eyebrow">The method</p>
+<h2>A signed set score, and one sign convention<br>that the whole benchmark rests on</h2>
+<div class="figcard" style="margin-top:44px;padding:40px;background:#FFFFFF">
+  <p style="font-size:38px;font-family:'EB Garamond',Georgia,serif;color:#16222E;line-height:1.5;text-align:center;margin:0">
+    S &nbsp;=&nbsp; <span style="font-size:30px">1/√2</span> &nbsp;·&nbsp; [ &nbsp;(z̄<sub>U</sub> − m) / (s/√|U|) &nbsp;&nbsp;−&nbsp;&nbsp; (z̄<sub>D</sub> − m) / (s/√|D|) &nbsp;]
+  </p>
+</div>
+<div class="row" style="margin-top:40px">
+  <div class="card is-info">
+    <p class="num blue">S &lt; 0</p>
+    <h3>Suppresses</h3>
+    <p class="cardtext">The knockdown pushes the cell <span class="b">away</span> from the cytokine's response program. A receptor, JAK or STAT should land here.</p>
+  </div>
+  <div class="card is-warn">
+    <p class="num orange">S &gt; 0</p>
+    <h3>Enhances or mimics</h3>
+    <p class="cardtext">The knockdown pushes the cell <span class="b">toward</span> the program. A brake — SOCS1, CISH, PTPN2 — should land here.</p>
+  </div>
+  <div class="card is-good">
+    <p class="num teal">2</p>
+    <h3>Baselines it must beat</h3>
+    <p class="cardtext">Spearman correlation against the signature, and a joint ridge regression fitted over all axes at once.</p>
+  </div>
+</div>
+<p class="foot">Ground truth is <span class="b">direction-aware</span>: a knockdown counts as recovered only if it acts the way the gold standard says. Without that, every brake lands in the “novel regulator” column — a bug found and fixed once, now asserted by the test suite.</p>
+<aside>The direction-awareness is not a detail. It is the difference between a benchmark and a ranking.</aside>
+</section>

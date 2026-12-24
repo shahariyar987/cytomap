@@ -1,0 +1,24 @@
+<section id="replication" class="withfoot" data-transition="fade">
+<p class="eyebrow">RQ2 — against two baselines</p>
+<h2 style="font-size:54px">Most reproducible in every condition.<br>Best on aggregate — not on every axis.</h2>
+<div class="row" style="margin-top:28px;gap:40px;align-items:flex-start">
+  <div style="width:736px">
+    <h3 style="font-size:26px;color:#76808C;letter-spacing:0.06em;text-transform:uppercase">Median replication ρ, donor-disjoint halves</h3>
+    <table class="t-num compact" style="margin-top:10px">
+      <tr><th>method</th><th>Rest</th><th>8 hr</th><th>48 hr</th></tr>
+      <tr><td class="b ink">connectivity</td><td class="b ink">0.322</td><td class="b ink">0.324</td><td class="b ink">0.291</td></tr>
+      <tr><td>correlation</td><td>0.293</td><td>0.256</td><td>0.272</td></tr>
+      <tr><td>ridge</td><td>0.250</td><td>0.250</td><td>0.243</td></tr>
+    </table>
+    <div class="card is-warn tight" style="margin-top:22px">
+      <p class="cardtext"><span class="b ink">The honest qualifier.</span> Connectivity has the best median and mean AUPRC in all three conditions, but head-to-head it wins only <span class="b">16 of 24</span> axis × condition cells against correlation and <span class="b">14 of 24</span> against ridge. At Rest, ridge takes 5 of 8 axes.</p>
+      <p class="cap">The aggregate advantage comes from the strong axes, where connectivity dominates (IFN-β 0.606 vs 0.268 vs 0.001). On near-dead axes all three sit at baseline and the winner is noise.</p>
+    </div>
+  </div>
+  <div class="figcard" style="width:888px">
+    <img src="/_blob/91e6d37a43d46d1c32b5919808be9cb2" alt="Donor-half replication scatter: knockdown scores from one donor pair against the other, with the twelve gold-standard axes labelled and the exemplar panel showing IFN-gamma at Stim8hr with a Spearman rho of 0.43." width="840" height="492" style="object-fit:contain">
+  </div>
+</div>
+<p class="foot">Donor-disjoint halves, never random halves of cells — shared clones make random halves look reproducible. But the halves carry only ~1,100 of 6,000–6,400 knockdowns: about 17% of the screen.</p>
+<aside>Replication is where connectivity wins cleanly. Recovery is where it wins on average. Those are different claims and I'm making both separately.</aside>
+</section>

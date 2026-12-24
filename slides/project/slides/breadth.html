@@ -1,0 +1,36 @@
+<section id="breadth" class="withfoot" data-transition="fade">
+<p class="eyebrow">Methods contribution</p>
+<h2 style="font-size:56px">Breadth: one number that separates a regulator from a changed cell</h2>
+<div class="row" style="margin-top:26px;gap:40px;align-items:flex-start">
+  <div style="width:760px">
+    <div class="card is-info tight">
+      <h3>Definition</h3>
+      <p class="cardtext">Score every knockdown against all 85 axes. Z-score <span class="b ink">within axis</span> across knockdowns. Record the fraction of axes where |z| &gt; 2.</p>
+      <p class="cap">Within-axis scaling is mandatory: without it any module statistic tracks axis signal strength rather than the knockdown.</p>
+    </div>
+    <div class="row" style="margin-top:18px;gap:20px">
+      <div class="card tight"><p class="num" style="font-size:44px">2.3%</p><p class="cap">screen-wide median</p></div>
+      <div class="card tight"><p class="num" style="font-size:44px">16–17%</p><p class="cap">95th percentile</p></div>
+    </div>
+    <p class="small" style="margin-top:14px;font-size:23px">A purely random knockdown would sit near 4.6%. The observed median is lower because most knockdowns do nothing at all.</p>
+  </div>
+  <div style="width:864px">
+    <h3 style="font-size:25px;color:#76808C;letter-spacing:0.06em;text-transform:uppercase">Fraction of all 85 axes moved, |z| &gt; 2</h3>
+    <table class="t-num compact" style="margin-top:10px">
+      <tr><th>knockdown</th><th>Rest</th><th>8 hr</th><th>48 hr</th></tr>
+      <tr><td class="b ink">CD3E</td><td>0.01</td><td class="b" style="color:#C2501A">0.56</td><td class="b" style="color:#C2501A">0.53</td></tr>
+      <tr><td class="b ink">CD3G</td><td>—</td><td>—</td><td class="b" style="color:#C2501A">0.62</td></tr>
+      <tr><td class="b ink">ZAP70</td><td>0.20</td><td class="b" style="color:#C2501A">0.61</td><td class="b" style="color:#C2501A">0.51</td></tr>
+      <tr><td class="b ink">VAV1</td><td>0.08</td><td class="b" style="color:#C2501A">0.53</td><td class="b" style="color:#C2501A">0.70</td></tr>
+      <tr><td class="b ink">PTPRC</td><td>0.28</td><td class="b" style="color:#C2501A">0.61</td><td class="b" style="color:#C2501A">0.43</td></tr>
+      <tr><td>NDST2 <span class="small">(HS module)</span></td><td>0.21</td><td>0.10</td><td>0.01</td></tr>
+      <tr><td>EXT1 <span class="small">(HS module)</span></td><td>0.10</td><td>0.01</td><td>0.06</td></tr>
+    </table>
+    <div class="card is-warn tight" style="margin-top:20px">
+      <p class="cardtext">TCR knockdowns move <span class="b ink">43–70% of all axes</span> once stimulated — 19 to 30× the screen median. Without this number the TCR module reads as a spectacular multi-cytokine regulator discovery. With it, the reading is immediate: <span class="b ink">the cell was never effectively stimulated</span>, so its whole response landscape moved.</p>
+    </div>
+  </div>
+</div>
+<p class="foot">The statistic converts an apparent discovery into a positive control — and it needs no extra data. Any screen read against a signature panel has this problem.</p>
+<aside>This is the most portable thing the project produced. It is also what caps the regulator work: specificity thresholds cannot do this job.</aside>
+</section>

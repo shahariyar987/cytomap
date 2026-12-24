@@ -1,13 +1,32 @@
-# data is downloaded, never committed (tens of GB)
+# ---------------------------------------------------------------------------
+# Raw downloads: ~35 GB from the two public sources. Never committed.
+# 00_download.sh fetches them; 01_audit.py checks them.
+# ---------------------------------------------------------------------------
 data/
+
+# Python environment
 .venv/
 __pycache__/
 *.pyc
 
-# results and figures are reproducible from the scripts
-results/
-figures/
-!results/.gitkeep
-results_rehearsal/
+# ---------------------------------------------------------------------------
+# Results: the SMALL, citeable outputs are committed -- every table the report
+# footnotes and every figure it prints. The heavy intermediates are not; they
+# are regenerated from the raw data by the scripts named beside each.
+# ---------------------------------------------------------------------------
 
+# float16 score matrices, ~408 MB -- 02b_reduce.py
+results/reduced/
+
+# per-condition score tables, ~71 MB -- 03_score.py
+results/scores/
+
+# ~9 MB pickle -- 02_build_signatures.py
+results/signatures.pkl
+
+# ~2 MB -- 01_audit.py
+results/audit_de_obs.csv.gz
+
+# Side runs, both reproducible from flags on the primary scripts
+results_rehearsal/
 results_wellqc/

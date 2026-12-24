@@ -1,0 +1,34 @@
+<section id="unexplained" class="alt withfoot" data-transition="fade">
+<p class="eyebrow">A retraction, mid-talk</p>
+<h2>The diagnostic I wanted to offer does not work</h2>
+<div class="row" style="margin-top:26px;gap:40px;align-items:flex-start">
+  <div style="width:820px">
+    <p class="lead" style="margin:0 0 16px 0;font-size:26px">The tempting story: IFN-γ and IL-10 disagree because they <i>are</i> the shared component, so removing it removes their own signal. That would make the exclusion principled and the score 5 of 5.</p>
+    <p class="lead" style="margin:0 0 16px 0;font-size:26px"><span class="b ink">It is refuted by our own table.</span> Nearly identical loadings, opposite outcomes:</p>
+    <table class="t-num compact">
+      <tr><th>cytokine</th><th>PC2 loading</th><th>variance<br>explained</th><th>outcome</th></tr>
+      <tr><td>IFN-γ</td><td>−0.235</td><td>0.774</td><td>collapses</td></tr>
+      <tr><td class="b ink">IL-15</td><td class="b ink">−0.229</td><td class="b ink">0.734</td><td class="b teal">improves</td></tr>
+      <tr><td class="b ink">IL-12</td><td class="b ink">−0.228</td><td class="b ink">0.728</td><td class="b" style="color:#C2501A">collapses</td></tr>
+      <tr><td>IL-2</td><td>−0.215</td><td>0.648</td><td>improves</td></tr>
+      <tr><td>IL-27</td><td>−0.204</td><td>0.581</td><td>collapses</td></tr>
+      <tr><td>IL-10</td><td>+0.201</td><td>0.566</td><td>improves</td></tr>
+      <tr><td>IL-7</td><td>−0.194</td><td>0.524</td><td>improves</td></tr>
+    </table>
+  </div>
+  <div class="col" style="width:804px;gap:20px">
+    <div class="card is-warn tight">
+      <h3 style="color:#C2501A">Neither quantity predicts</h3>
+      <p class="cardtext">Collapsing axes span 0.581–0.774, improving axes 0.524–0.734 — overlapping, with no separating threshold. Spearman against lift lost is <span class="b">0.381, p = 0.352</span>, n = 8.</p>
+      <p class="cap">And for a correlation-matrix decomposition, variance explained is a monotone function of |loading| — so it returns the identical 0.381 and is not an independent diagnostic at all.</p>
+    </div>
+    <div class="card is-info tight">
+      <h3>So the recommendation is weaker, and honest</h3>
+      <p class="cardtext">We cannot say in advance which axes benefit from removing the shared component and which are destroyed by it. <span class="b ink">Compute both scorings and report both.</span> One SVD, one extra pass.</p>
+    </div>
+    <p class="small" style="font-size:24px">IFN-γ and IL-10 go in the write-up as <span class="b orange">unexplained</span>. An unexplained disagreement is a smaller problem than one a reader can falsify from the table beside it.</p>
+  </div>
+</div>
+<p class="foot">This slide exists because the first draft of the report made exactly this mistake, and the table that refuted it was already printed one page earlier.</p>
+<aside>Expect a question here. The answer is: no, we do not know why, and the two candidate explanations we tried both fail on the same table.</aside>
+</section>
