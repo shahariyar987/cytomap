@@ -47,7 +47,7 @@ gene axis, so connectivity scores are identical to the full-matrix result. Pass
 ## Figures
 
 `05_figures.py` writes `results/figures/fig{2..5}` as both `.png` (drafts) and
-`.pdf` (camera-ready). Fig 1, the study schematic, is drawn by hand in draw.io.
+`.pdf` (camera-ready). Fig 1, the study schematic, is generated too: `python 05_figures.py --fig1`.
 
 | Figure | Shows | Reads |
 |---|---|---|

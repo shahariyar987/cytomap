@@ -441,7 +441,7 @@ if __name__ == "__main__":
     fig6_context()
     fig7_collinearity()
     print(f"\nfigures in {F}")
-    print("Fig 1 (study schematic) is drawn by hand in draw.io.")
+    print("Fig 1 (study schematic): python 05_figures.py --fig1")
 
 
 # ---------------------------------------------------------------- Fig 1 ----
