@@ -20,14 +20,15 @@ knockdowns against cytokine *response* programs instead, and benchmark the resul
 against direction-aware ground truth: each cytokine's receptor, JAKs and STATs must
 suppress its response when knocked down, and known brakes must strengthen it.
 
-Connectivity scoring recovers 45 gold-standard regulators in the assigned direction
-across 11 of 12 benchmarked axes, and replicates across donor-disjoint halves better
+Connectivity scoring recovers 45 direction-correct gene x axis x condition recoveries
+-- 25 distinct gene x axis pairs over 17 distinct genes -- across 11 of 12 benchmarked
+axes, and replicates across donor-disjoint halves better
 than a correlation baseline or joint ridge regression in all three activation states.
 The headline result is not the recovery itself but what happens when the signatures'
 dominant shared component is removed: the eight surviving axes are not eight
 independent tests — their effective dimensionality is 2.4 — and removing the shared
-component splits them three ways, collapsing two axes, leaving one unchanged, and
-*improving* three by one to two orders of magnitude. We argue this generalises: a
+component splits them three ways: two axes collapse, two are robust, and three *improve*
+by one to two orders of magnitude. We argue this generalises: a
 multiplexed cytokine dictionary's dominant shared component degrades connectivity
 scoring for non-interferon axes and should be removed before scoring, not after.
 
@@ -110,12 +111,32 @@ throughout this report [recovery.csv, gate_live_axes.csv @6cb85b9].
 Baseline AUPRC is 0.0003–0.001 throughout, set by the number of gold genes among
 6,029–6,388 knockdowns.
 
-**45 individual gold genes are recovered in the predicted direction across 11 of 12
-axes** [regulators_all.csv @421be49]: IFNAR1, STAT2, STAT1 and TYK2 for IFN-β; IFNGR1,
-IFNGR2, JAK2, STAT1 and IRF1 for IFN-γ; STAT6 and IL4R for IL-4; STAT3 for IL-10, IL-6
-and IL-21; IL2RB for IL-2 and IL-15; STAT5A and STAT5B for IL-7. The brakes PTPN2 and
-SOCS3 enhance, as assigned. **Eleven calls run against the assigned direction**; the most
-consistent is addressed in §7.2.
+**45 direction-correct recoveries** are made across 11 of the 12 benchmarked axes
+[regulators_all.csv @421be49]. The three figures below are distinct, and the ambiguity
+matters, because genes recur across both axes and conditions:
+
+| unit | count |
+|---|---|
+| gene × axis × condition recoveries | **45** |
+| distinct gene × axis pairs | **25** |
+| distinct genes | **17** |
+
+The 17 genes are IFNAR1, IFNGR1, IFNGR2, IL21R, IL2RB, IL4R, IRF1, JAK2, PTPN2, SOCS3,
+STAT1, STAT2, STAT3, STAT5A, STAT5B, STAT6 and TYK2. Six act on more than one axis —
+STAT1 on IFN-β, IFN-γ and IL-27; STAT3 on IL-10, IL-6 and IL-21; TYK2 on IFN-β and
+IL-12; JAK2 on IFN-γ and IL-12; PTPN2 on IFN-γ and IL-2; IL2RB on IL-2 and IL-15 — so
+the per-axis enumeration below is **not** a list of 45 different genes.
+
+Recoveries **include**: IFNAR1, STAT2, STAT1 and TYK2 for IFN-β; IFNGR1, IFNGR2, JAK2,
+STAT1 and IRF1 for IFN-γ; STAT3 for IL-10; IL2RB for IL-2 and IL-15; STAT5A and STAT5B
+for IL-7; and the brakes PTPN2 and SOCS3 enhancing, as assigned. Three further axes
+contribute recoveries but are **underpowered** and excluded from headline numbers: STAT6
+and IL4R for IL-4, STAT3 and IL21R for IL-21, STAT3 for IL-6.
+
+Stated precisely: **all 8 live powered axes yield at least one direction-correct
+recovery**, as do the 3 underpowered axes; the only benchmarked axis with none is TNF-α
+(§5). **Eleven calls run against the assigned direction**; the most consistent is
+addressed in §7.2.
 
 ### 1.4 Method comparison — stated precisely
 
@@ -309,6 +330,11 @@ Post-hoc, as above. Two confirmations were run [10_robustness.py @4f8f95a].
 **Confirmation A: project out the shared component instead of deleting one axis's
 genes.** Two corrections emerged and both change the answer, so both are recorded.
 
+The decomposition is an SVD of the **column-standardised** signature matrix — each
+axis's log-fold-change vector z-scored over the 6,069 shared genes before decomposition —
+so it is the SVD of the **Pearson correlation matrix across axes, not the covariance
+matrix**. No axis dominates by amplitude.
+
 *The 63% figure belongs to a different matrix.* 63% is the first eigenvalue share of the
 8 × 8 **live-axis correlation** matrix. The **87-axis gene-space** spectrum is 25 / 16 /
 12 / 6 / 3% [robust_genespace_spectrum.csv @4f8f95a]. These are two different objects and
@@ -341,19 +367,53 @@ Against PC2, with set sizes held fixed by construction
 | IFN-gamma | −49.8 little change | 93.7 collapses | **no** |
 | IL-10 | 35.7 little change | −247 improves | **no** |
 
-**Five of seven agree**, and the two that do not are both axes that *constitute* PC2, so
-projecting it out removes their own signal rather than shared contamination. IFN-β makes
-this unmistakable: its lift goes from 730 / 979 / 1029 (AUPRC 0.606 / 0.781 / 0.805) to
-3.15 / 2.36 / 1.36 (AUPRC 0.003 / 0.002 / 0.001) — **99.6 / 99.8 / 99.9% destroyed**.
-IFN-γ, the other top loader, loses 98.9 / 73.2 / 93.7%. The interferon axes cannot be
-tested by removing the interferon component, for the same structural reason IFN-β cannot
-be tested by removing its own genes. IL-10 is the mirror image: it loads on PC2 with the
-opposite sign, so removing the ISG direction strips its inverse-ISG content and IL-10
-*improves* (1.54 → 30.0 at Rest, 58.0 → 201.3 at Stim48hr) — agreeing in direction with
-§7.2 and differing only in how much is removed.
+**The two definitions agree on five of seven axes. The two disagreements — IFN-γ and
+IL-10 — are not explained.**
 
-**Among the five live axes that do not define the shared component, the split reproduces
-5 of 5.** The finding does not depend on IFN-β's gene list.
+An earlier draft explained them away: both axes load on PC2, so projecting it out was said
+to remove their own signal rather than shared contamination, which would have made the
+exclusion principled and the agreement 5 of 5. **That argument is refuted by the table
+above it.** IL-12 loads −0.228 and collapses 99.2%; IL-15 loads −0.229 and improves; IL-2
+loads −0.215 and improves. Indistinguishable loadings, opposite outcomes. And IL-12, IL-15
+and IL-2 are themselves three of PC2's eight top loaders, so "the axes that do not define
+the shared component" does not pick out five axes — it picks out none cleanly.
+
+The obvious repair also fails. A loading in an eigenvector is not the same quantity as the
+share of an axis's **own** variance that the component accounts for, so we computed the
+latter: the fraction of each axis's variance captured by its rank-1 reconstruction on PC2
+[robust_pc_var_explained.csv @4f8f95a].
+
+| cytokine | PC2 loading | PC2 variance explained | % lift lost | outcome |
+|---|---|---|---|---|
+| IFN-gamma | −0.235 | 0.774 | 93.7 | collapses |
+| IFN-beta | −0.235 | 0.774 | 99.7 | collapses |
+| IL-15 | −0.229 | **0.734** | −9366 | **improves** |
+| IL-12 | −0.228 | **0.728** | 99.2 | **collapses** |
+| IL-2 | −0.215 | 0.648 | −3000 | improves |
+| IL-27 | −0.204 | 0.581 | 72.0 | collapses |
+| IL-10 | +0.201 | 0.566 | −247 | improves |
+| IL-7 | −0.194 | 0.524 | −115 | improves |
+
+**It does not predict the outcome.** The collapsing axes span 0.581–0.774 and the
+improving axes span 0.524–0.734 — overlapping ranges, with no separating threshold. IL-15
+at 0.734 improves while IL-12 at 0.728 collapses. Spearman against % lift lost is 0.381
+(p = 0.352, n = 8), i.e. nothing. Note also that for a correlation-matrix decomposition
+variance-explained is a monotone function of |loading|, so it returns the identical rank
+correlation (0.381) and is not an independent diagnostic at all.
+
+We therefore report the IFN-γ and IL-10 disagreements as **unexplained**, and do not
+substitute a third account. What can be said about IFN-β is only descriptive: removing PC2
+takes its lift from 730 / 979 / 1029 (AUPRC 0.606 / 0.781 / 0.805) to 3.15 / 2.36 / 1.36
+(AUPRC 0.003 / 0.002 / 0.001), 99.6 / 99.8 / 99.9% destroyed. That is consistent with PC2
+being close to the interferon response itself, but it is not a validated exclusion rule,
+and it is not used as one.
+
+**What survives cleanly is the γ-chain half.** IL-7, IL-15 and IL-2 improve by one to two
+orders of magnitude under **both** definitions — gene removal and PC2 projection — and that
+result rests on no exclusion, no diagnostic and no judgement about which axes are eligible
+for the test. It is the part of §3.2(ii) that is robust. The ISG-dependence of IL-12 and
+IL-27 likewise agrees under both. The disagreement is confined to the two axes whose
+behaviour this report cannot account for.
 
 **Confirmation B: retained signature sizes.** A large gain on a signature cut to 20 genes
 is a different claim from the same gain on one cut to 120 [robust_pc1_and_sizes.csv
@@ -391,9 +451,18 @@ it moved IL-15 at Stim48hr from 16.5× to 366×, i.e. from a marginal result to 
 strongest γ-chain recovery in the study. We would recommend any future use of this
 dictionary decompose it first and report both the raw and the residual scoring.
 
-The counterpart warning is equally practical: for axes that *are* the shared component,
-this operation destroys the signal, so it cannot be applied blind. The diagnostic is the
-axis's loading on the component, which costs one SVD.
+The counterpart warning is equally practical, and we cannot soften it: for some axes this
+operation destroys the signal instead of cleaning it, and **we have no validated way to
+tell which in advance.** Neither the axis's loading on the component nor the share of its
+own variance that the component explains predicts the outcome (§3.3). Both orderings put
+IL-15 and IL-12 within 0.006 of each other, and they go opposite ways.
+
+So the recommendation is deliberately conservative: **compute both scorings and report
+both.** The decomposition costs one SVD and the rescoring one pass, so there is no reason
+to choose blind — and on this evidence no principled basis on which to choose. A reader
+who needs a single number should treat the residual scoring as the informative one for the
+γ-chain axes, where both definitions agree, and should not rely on either scoring alone
+for IFN-γ or IL-10, where they disagree for reasons we cannot give.
 
 ---
 
@@ -420,8 +489,8 @@ every condition. It would be wrong to write that the interferons fall as a group
 IFN-γ does.
 
 The group comparison is **underpowered by construction**: with n = 3 γ-chain against
-n = 2 interferon axes, the smallest attainable Mann–Whitney p is 1/C(5,2) = 0.100, which
-is what is observed. The test cannot reach significance at that group size, so we report
+n = 2 interferon axes, the smallest attainable **one-sided** Mann–Whitney p is
+1/C(5,2) = 0.100, which is what is observed; the two-sided floor is 0.200. The test cannot reach significance at that group size, so we report
 the **effect sizes** (+1.31 against −0.44, a 1.75 log₁₀ separation with no overlap
 between the groups) and the monotonicity (all three γ-chain axes rise in both steps)
 rather than a p-value.
@@ -478,9 +547,23 @@ generalizable lesson:
 > ratio of each signature should be inspected before assigning directional labels — it
 > costs nothing and would have flagged TNF-α in advance.
 
+**A second account, which may hold alongside the first.** TNF-α response in PBMC culture
+is monocyte-dominated. The dictionary's CD4 TNF signature is therefore liable to be
+substantially *secondary* — CD4 genes responding to monocyte-derived mediators released on
+TNF stimulation, rather than to TNF through CD4's own TNFRSF1A/1B. The screen's sorted CD4
+cells under CRISPRi have no monocytes, so a knockdown in the CD4 TNF receptor pathway would
+not reproduce such a signature however well the method works (Limitation 4).
+
+The two accounts are compatible and neither is dropped. They also converge from different
+directions: a predominantly repressive signature (up/down 0.25) is among the things a
+secondary, relay-driven response can look like, and both accounts explain why the axis with
+the most gold genes recovers none of them. Distinguishing them would need a CD4-monoculture
+cytokine dictionary, which does not exist.
+
 This failure is diagnostic rather than fatal: the same benchmark recovers IFN-β at
 AUPRC 0.805, so the machinery works. What it cannot do is score an axis whose assumed
-direction is inverted relative to the data.
+direction is inverted relative to the data, or whose measured response was produced partly
+by cells the screen does not contain.
 
 ---
 
@@ -644,13 +727,17 @@ its own pre-specified test.
 ## 8. What is and is not claimed
 
 **Claimed.**
-- Connectivity scoring recovers 45 direction-correct gold regulators across 11 of 12
-  benchmarked axes, and is the most reproducible of three methods across donor-disjoint
+- Connectivity scoring makes 45 direction-correct gene × axis × condition recoveries
+  (25 distinct gene × axis pairs, 17 distinct genes) across 11 of 12 benchmarked axes,
+  covering all 8 live powered axes, and is the most reproducible of three methods across donor-disjoint
   halves in all three activation states (median rho 0.322 / 0.324 / 0.291).
 - The live axes have an effective dimensionality of ~2.4, not 8.
 - Removing the dictionary's dominant shared component splits the axes three ways, and the
-  split reproduces under two unrelated definitions of that component on all five axes that
-  do not themselves define it. **(Post-hoc.)**
+  split reproduces under two unrelated definitions of that component on **five of seven**
+  axes. The γ-chain improvement (IL-7, IL-15, IL-2) and the IL-12/IL-27 collapse agree
+  under both; the IFN-γ and IL-10 disagreements are **unexplained**, and neither PC2
+  loading nor per-axis variance explained predicts which way an axis goes.
+  **(Post-hoc.)**
 - Activation state determines which axes are scoreable at all: the γ-chain axes are below
   the gate at rest and clear it only after stimulation (median Δ log₁₀ lift +1.31 against
   −0.44 for interferons, IFN-β excepted).
@@ -675,14 +762,23 @@ its own pre-specified test.
    downloaded. Off-target control rests on `distal_offtarget_flag` and
    `neighboring_gene_KD` only.
 3. **One donor pairing of three** was used for the split.
-4. **The dictionary is a preprint** and a different experimental system: PBMCs at 24 h
-   against sorted CD4+ T cells under CRISPRi. The cross-system join is the project's main
-   assumption and its main risk.
+4. **Paracrine context, not cell type.** The dictionary is a preprint and has not been
+   peer reviewed. But the join itself is CD4 against CD4 — the signatures are the CD4
+   memory T cell response (§1.1), not a bulk PBMC response — so cell-type mismatch is
+   *not* the residual risk. The residual risk is **paracrine context**: the dictionary's
+   CD4 cells sit in PBMC culture, where their response to a cytokine includes secondary
+   signalling from monocytes, B and NK cells responding to the same cytokine, whereas the
+   screen's sorted CD4 cells under CRISPRi have none. A signature may therefore contain
+   genes driven by a relay the screen cannot reproduce, which would attenuate recovery on
+   exactly those axes whose PBMC response is most indirect. §5 argues this is a live
+   alternative account of the TNF-α null.
 5. **TGF-β1 cannot be scored** — no TGF axis exists among the dictionary's 87.
 6. **Three axes are underpowered** (IL-4, IL-21, IL-6; two usable suppressors each) and are
    excluded from every headline number.
-7. **Section 3 is post-hoc throughout** and should be read as hypothesis-generating,
-   notwithstanding that it replicates under a second definition.
+7. **Section 3 is post-hoc throughout** and should be read as hypothesis-generating. It
+   replicates under a second definition on five of seven axes, two disagreements remain
+   unexplained, and there is no validated rule for predicting which axes benefit from the
+   removal and which are destroyed by it.
 8. **IL-2 and IL-15 are near-duplicates** (score rho 0.93–0.96) and are counted once.
 
 ---
@@ -691,7 +787,7 @@ its own pre-specified test.
 
 | figure | content | source |
 |---|---|---|
-| Fig 1 | study schematic | drawn by hand; the only figure not generated by the pipeline |
+| Fig 1 | study schematic: sources, scoring, the three evaluation arms, and the two pre-specified gates; the post-hoc arm drawn dashed | 05_figures.py --fig1 |
 | Fig 2 | AUPRC lift per method × cytokine × condition, underpowered axes marked | 05_figures.py @ef45d6b |
 | Fig 3 | specificity matrices | 05_figures.py @ef45d6b |
 | Fig 4 | donor-half replication, exemplar IFN-γ at Stim8hr | 05_figures.py @421be49 |

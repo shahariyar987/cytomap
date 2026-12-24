@@ -7,7 +7,7 @@
   Fig 6  Recovery vs activation state, lift and AUPRC                (RQ3)
   Fig 7  Signature collinearity and recovery after ISG removal       (RQ2)
 
-Fig 1 (study schematic) is drawn by hand in draw.io.
+Fig 1 (study schematic): python 05_figures.py --fig1
 """
 import matplotlib
 matplotlib.use("Agg")
@@ -442,3 +442,106 @@ if __name__ == "__main__":
     fig7_collinearity()
     print(f"\nfigures in {F}")
     print("Fig 1 (study schematic) is drawn by hand in draw.io.")
+
+
+# ---------------------------------------------------------------- Fig 1 ----
+# The study schematic. The only figure that shows no data, so it carries no
+# palette rules beyond categorical identity: the two sources get the two primary
+# hues, derived objects grey, and the post-hoc arm is drawn dashed so the figure
+# itself says which branch was not pre-specified.
+#
+# Box heights are sized from the body text: at this figure height one data unit
+# costs ~4.3 units at 6.6 pt / 1.5 spacing, and the title block ~9. So a box needs
+# 4.3 * (body lines) + 9, blank lines included. Two drafts of this figure
+# overflowed because the estimate was taken from the font size alone.
+SRC_A, SRC_B, PROC, OUT, PH = "#257de0", "#f47230", "#55606e", "#00b894", "#8a6d3b"
+
+
+def fig1_schematic() -> None:
+    from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
+
+    fig, ax = plt.subplots(figsize=(7.6, 7.2))
+    ax.set_xlim(-2, 102); ax.set_ylim(0, 145); ax.axis("off")
+
+    def box(x, y, w, h, title, body, color, dashed=False, fc="#ffffff"):
+        ax.add_patch(FancyBboxPatch(
+            (x, y), w, h, boxstyle="round,pad=0.5,rounding_size=1.4",
+            linewidth=1.3, edgecolor=color, facecolor=fc,
+            linestyle=(0, (4, 2)) if dashed else "solid", zorder=2))
+        ax.text(x + w / 2, y + h - 3.0, title, ha="center", va="top",
+                fontsize=8.0, fontweight="bold", color=color, zorder=3)
+        if body:
+            ax.text(x + w / 2, y + h - 9.0, body, ha="center", va="top",
+                    fontsize=6.6, color="#333a44", linespacing=1.5, zorder=3)
+
+    def arrow(x1, y1, x2, y2, color=PROC, dashed=False):
+        ax.add_patch(FancyArrowPatch(
+            (x1, y1), (x2, y2), arrowstyle="-|>", mutation_scale=10,
+            linewidth=1.1, color=color, zorder=1, shrinkA=0, shrinkB=0,
+            linestyle=(0, (4, 2)) if dashed else "solid"))
+
+    # --- sources (4 body lines -> h 22) ------------------------------------
+    box(0, 117, 46, 28, "CRISPRi Perturb-seq screen",
+        "Zhu, Dann et al., Cell 2026\n"
+        "22M primary human CD4+ T cells\n"
+        "12,748 knockdowns  \u00b7  4 donors\n"
+        "Rest / Stim8hr / Stim48hr", SRC_A, fc="#f2f7fe")
+    box(54, 117, 46, 28, "Human Cytokine Dictionary",
+        "Oesinghaus et al., 2025 (preprint)\n"
+        "9.7M PBMCs  \u00b7  90 cytokines  \u00b7  24 h\n"
+        "CD4 memory T cell response\n"
+        "12 donors", SRC_B, fc="#fef5ef")
+
+    # --- derived objects (2 body lines -> h 15) ----------------------------
+    box(0, 92, 46, 19, "knockdown \u00d7 gene effect matrix",
+        "6,029 / 6,264 / 6,388 knockdowns\n"
+        "passing on-target QC per condition", SRC_A)
+    box(54, 92, 46, 19, "87 response signatures",
+        "\u2264150 genes per direction\n"
+        "|log FC| \u2265 0.25,  FDR < 0.05", SRC_B)
+    arrow(23, 117, 23, 111.5, SRC_A)
+    arrow(77, 117, 77, 111.5, SRC_B)
+
+    # --- scoring (2 body lines -> h 15) ------------------------------------
+    box(20, 64, 60, 19, "signed PAGE connectivity score",
+        "S < 0   knockdown SUPPRESSES the program\n"
+        "S > 0   knockdown ENHANCES or MIMICS it", PROC, fc="#f4f5f7")
+    arrow(23, 92, 40, 83.5, SRC_A)
+    arrow(77, 92, 60, 83.5, SRC_B)
+    ax.text(50, 61.5, "baselines:  Spearman correlation   \u00b7   joint ridge",
+            ha="center", va="top", fontsize=6.6, color=PROC, style="italic")
+
+    # --- three arms (6 body lines -> h 26) ---------------------------------
+    box(0, 20, 31, 37, "1 \u00b7 benchmark",
+        "gold standard FROZEN\nbefore any score existed\n\n"
+        "receptors / JAKs / STATs\nmust suppress, brakes\nmust enhance", OUT)
+    box(34.5, 20, 31, 37, "2 \u00b7 structure",
+        "signature\u2013signature\ncorrelation over the\n6,069 shared genes\n\n"
+        "effective dimensionality;\nbreadth diagnostic", OUT)
+    box(69, 20, 31, 37, "3 \u00b7 shared component",
+        "rescore with the ISG\ncomponent removed\n\n"
+        "two definitions:\ngene removal, PC2\n\nPOST-HOC", PH,
+        dashed=True, fc="#fdf8ee")
+    arrow(40, 64, 15.5, 57.5, PROC)
+    arrow(50, 64, 50, 57.5, PROC)
+    arrow(60, 64, 84.5, 57.5, PH, dashed=True)
+
+    # --- gates -------------------------------------------------------------
+    ax.text(50, 13.5, "two gates, fixed in writing before the first real-data run",
+            ha="center", va="top", fontsize=7.2, fontweight="bold", color=PROC)
+    ax.text(50, 8.0,
+            "power   an axis enters the primary benchmark only with \u2265 3 usable "
+            "suppressors    (IL-4, IL-6, IL-21 flagged, not dropped)\n"
+            "signal   continue only if \u2265 3 axes exceed 3\u00d7 the random baseline "
+            "AUPRC    (8 cleared, so the fallback was retired)",
+            ha="center", va="top", fontsize=6.7, color="#333a44", linespacing=2.0)
+
+    fig.savefig(C.RES / "figures" / "fig1_schematic.png", dpi=300,
+                bbox_inches="tight")
+    fig.savefig(C.RES / "figures" / "fig1_schematic.pdf", bbox_inches="tight")
+    plt.close(fig)
+    print("wrote fig1_schematic")
+
+
+if __name__ == "__main__" and "--fig1" in __import__("sys").argv:
+    fig1_schematic()
