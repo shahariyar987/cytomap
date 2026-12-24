@@ -145,3 +145,6 @@ decision, but no result in the report comes from that path and it is not re-run.
 - **~6,000–6,400 knockdowns survive QC per condition**, not the ~11,000 the proposal
   assumed. This roughly doubles every random AUPRC baseline. The 3x live-axis gate is
   **not** relaxed to compensate; the baseline shift is reported instead.
+
+- `reports/report.md` — the write-up. Every number footnoted to the script and commit
+  that produced it.
